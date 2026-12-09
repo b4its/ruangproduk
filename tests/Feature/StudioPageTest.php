@@ -37,6 +37,12 @@ it('includes light and dark theme switch, saliency heatmap, shelf blur, and loca
         ->assertSee('Warna Dasar Model 3D')
         ->assertSee('Ikuti Gambar')
         ->assertSee('base-color-picker')
+        ->assertSee('Template Latar Belakang')
+        ->assertSee('Sesuai Produk')
+        ->assertSee('Transparan')
+        ->assertSee('Grid Studio')
+        ->assertSee('Gradien Biru')
+        ->assertSee('Podium Hangat')
         ->assertSee('shelfclash_3d_history');
 });
 
