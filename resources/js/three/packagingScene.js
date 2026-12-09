@@ -357,8 +357,8 @@ export class PackagingStudioScene {
         if (!this.webglSupported || !this.container) {
             return;
         }
-        const width = Math.max(240, this.container.clientWidth);
-        const height = Math.max(240, this.container.clientHeight);
+        const width = Math.max(200, this.container.clientWidth);
+        const height = Math.max(200, this.container.clientHeight);
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
         this.renderer.setSize(width, height);

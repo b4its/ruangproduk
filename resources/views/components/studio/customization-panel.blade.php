@@ -84,13 +84,13 @@
     </div>
 
     {{-- Surface Finish Selector --}}
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50/40 px-4 py-3 dark:border-blue-900/60 dark:bg-[#091224]">
+    <div class="mt-4 flex flex-col gap-3 rounded-xl border border-blue-100 bg-blue-50/40 p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4 sm:py-3 dark:border-blue-900/60 dark:bg-[#091224]">
         <div>
             <p class="text-xs font-bold text-slate-800 dark:text-slate-200">Finishing Material Permukaan</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Atur efek pantulan cahaya pada bodi &amp; tutup model 3D</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Finishing material permukaan">
+        <div class="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center" role="group" aria-label="Finishing material permukaan">
             @foreach ([
                 ['value' => 'matte', 'label' => 'Matte / Doff'],
                 ['value' => 'satin', 'label' => 'Satin'],

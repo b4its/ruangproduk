@@ -2,9 +2,9 @@
     <div class="min-h-screen flex flex-col">
         <x-studio.header />
 
-        <main class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-                <div class="lg:col-span-4 xl:col-span-4">
+        <main class="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+            <div class="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-12">
+                <div class="lg:sticky lg:top-20 lg:col-span-5 xl:col-span-4">
                     <x-studio.control-panel
                         :packaging-shapes="$packagingShapes"
                         :max-product-name-length="$maxProductNameLength"
@@ -12,7 +12,7 @@
                     />
                 </div>
 
-                <div class="space-y-6 lg:col-span-8 xl:col-span-8">
+                <div class="space-y-4 sm:space-y-6 lg:col-span-7 xl:col-span-8">
                     <x-studio.viewport-3d
                         :lighting-modes="$lightingModes"
                         :background-templates="$backgroundTemplates"

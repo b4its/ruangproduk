@@ -4,13 +4,13 @@
 ])
 
 <section class="overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-sm shadow-blue-950/5 transition-colors duration-200 dark:border-blue-900/60 dark:bg-[#0d182e]">
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 px-5 py-3.5 dark:border-blue-900/60">
+    <div class="flex flex-col gap-3 border-b border-blue-100 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5 sm:py-3.5 dark:border-blue-900/60">
         <div class="flex min-w-0 items-center gap-2.5">
             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white dark:bg-blue-500">
                 <i data-lucide="box" class="h-4 w-4" aria-hidden="true"></i>
             </div>
-            <div class="min-w-0">
-                <div class="flex items-center gap-2">
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
                     <h2 id="viewport-product-title" class="truncate text-sm font-bold text-slate-900 dark:text-white">
                         Pratinjau Placeholder 3D
                     </h2>
@@ -24,15 +24,15 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {{-- Store lighting simulation --}}
-            <div class="inline-flex items-center rounded-xl border border-blue-200 bg-blue-50/70 p-0.5 dark:border-blue-900/70 dark:bg-[#091224]" role="group" aria-label="Simulasi pencahayaan toko">
+            <div class="inline-flex max-w-full flex-wrap items-center rounded-xl border border-blue-200 bg-blue-50/70 p-0.5 dark:border-blue-900/70 dark:bg-[#091224]" role="group" aria-label="Simulasi pencahayaan toko">
                 @foreach ($lightingModes as $index => $mode)
                     <button
                         type="button"
                         data-lighting-mode="{{ $mode['value'] }}"
                         aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
-                        class="lighting-mode-btn cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition {{ $index === 0 ? 'bg-blue-600 text-white shadow-2xs dark:bg-blue-500' : 'text-slate-600 hover:text-blue-700 dark:text-slate-300 dark:hover:text-sky-300' }}"
+                        class="lighting-mode-btn cursor-pointer rounded-lg px-2 py-1 text-[11px] font-semibold transition sm:px-2.5 {{ $index === 0 ? 'bg-blue-600 text-white shadow-2xs dark:bg-blue-500' : 'text-slate-600 hover:text-blue-700 dark:text-slate-300 dark:hover:text-sky-300' }}"
                     >
                         {{ $mode['label'] }}
                     </button>
@@ -60,7 +60,7 @@
         </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 bg-blue-50/40 px-5 py-2.5 dark:border-blue-900/60 dark:bg-[#091224]/70">
+    <div class="flex flex-col gap-2 border-b border-blue-100 bg-blue-50/40 px-4 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5 dark:border-blue-900/60 dark:bg-[#091224]/70">
         <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400">
             Template Latar Belakang
         </span>
@@ -70,7 +70,7 @@
                     type="button"
                     data-bg-template="{{ $tpl['value'] }}"
                     aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
-                    class="bg-template-btn inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition {{ $index === 0 ? 'border-blue-600 bg-blue-600 text-white shadow-2xs dark:border-sky-400 dark:bg-sky-500 dark:text-slate-950' : 'border-blue-200 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50 dark:border-blue-900 dark:bg-[#0d182e] dark:text-slate-200 dark:hover:border-sky-400' }}"
+                    class="bg-template-btn inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition sm:px-2.5 {{ $index === 0 ? 'border-blue-600 bg-blue-600 text-white shadow-2xs dark:border-sky-400 dark:bg-sky-500 dark:text-slate-950' : 'border-blue-200 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50 dark:border-blue-900 dark:bg-[#0d182e] dark:text-slate-200 dark:hover:border-sky-400' }}"
                 >
                     <span
                         class="h-3 w-3 shrink-0 rounded-full border border-slate-300/80 dark:border-slate-600"
@@ -83,7 +83,7 @@
         </div>
     </div>
 
-    <div id="viewport-stage" class="studio-viewport-grid relative h-[360px] w-full transition-colors duration-200 sm:h-[430px]">
+    <div id="viewport-stage" class="studio-viewport-grid relative h-[300px] w-full transition-colors duration-200 sm:h-[380px] lg:h-[430px]">
         <div id="three-viewport" class="h-full w-full cursor-grab active:cursor-grabbing"></div>
 
         <div id="webgl-fallback-banner" class="hidden absolute inset-0 flex-col items-center justify-center gap-2 bg-blue-50/90 p-6 text-center dark:bg-[#091224]/90">
