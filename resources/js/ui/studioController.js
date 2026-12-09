@@ -1090,6 +1090,7 @@ export class RuangProdukStudio {
             const img = document.createElement('img');
             img.src = comp.dataUrl;
             img.alt = comp.name;
+            img.decoding = 'async';
             img.className = 'h-28 w-22 rounded-lg object-cover shadow-sm sm:h-32 sm:w-24';
 
             const title = document.createElement('p');
@@ -1211,6 +1212,8 @@ export class RuangProdukStudio {
                 const thumb = document.createElement('img');
                 thumb.src = item.thumbnailDataUrl;
                 thumb.alt = item.productName;
+                thumb.decoding = 'async';
+                thumb.loading = 'lazy';
                 thumb.className =
                     'h-12 w-10 shrink-0 rounded-lg border border-blue-200 object-cover dark:border-blue-800';
                 button.appendChild(thumb);
