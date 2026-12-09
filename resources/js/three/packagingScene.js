@@ -353,6 +353,24 @@ export class PackagingStudioScene {
         this.controls.update();
     }
 
+    /**
+     * Render a fresh synchronous frame and return the WebGL canvas for 2D export.
+     *
+     * @returns {HTMLCanvasElement | null}
+     */
+    captureSnapshotCanvas() {
+        if (this.disposed || !this.webglSupported || !this.renderer) {
+            return null;
+        }
+        const gl = this.renderer.getContext?.();
+        if (gl && typeof gl.isContextLost === 'function' && gl.isContextLost()) {
+            return null;
+        }
+        this.controls?.update();
+        this.renderer.render(this.scene, this.camera);
+        return this.renderer.domElement;
+    }
+
     handleResize() {
         if (!this.webglSupported || !this.container) {
             return;

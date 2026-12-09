@@ -5,8 +5,10 @@ import {
     CheckCircle2,
     Clock,
     CupSoda,
+    Download,
     EyeOff,
     Image as ImageIcon,
+    ImageDown,
     Lock,
     Maximize2,
     Milk,
@@ -43,6 +45,11 @@ import {
     loadHistory,
     saveHistoryEntry,
 } from '../core/historyStore.js';
+import {
+    buildSafeExportFilename,
+    compositeExportCanvas,
+    downloadCanvasAsImage,
+} from '../core/imageExporter.js';
 import {
     generatePresetOne,
     generatePresetTwo,
@@ -82,8 +89,10 @@ const LUCIDE_ICON_MAP = {
     CheckCircle2,
     Clock,
     CupSoda,
+    Download,
     EyeOff,
     Image: ImageIcon,
+    ImageDown,
     Lock,
     Maximize2,
     Milk,
@@ -201,6 +210,8 @@ export class RuangProdukStudio {
             viewportLightingPill: document.getElementById('viewport-lighting-pill'),
             toggleAutorotateBtn: document.getElementById('toggle-autorotate-btn'),
             resetCameraBtn: document.getElementById('reset-camera-btn'),
+            downloadPngBtn: document.getElementById('download-png-btn'),
+            downloadJpgBtn: document.getElementById('download-jpg-btn'),
             detailAutoColorsBtn: document.getElementById('detail-auto-colors-btn'),
             partBodyColor: document.getElementById('part-body-color'),
             partBodyColorHex: document.getElementById('part-body-color-hex'),
@@ -413,6 +424,14 @@ export class RuangProdukStudio {
 
         this.els.resetCameraBtn?.addEventListener('click', () => {
             this.scene?.resetCamera();
+        });
+
+        this.els.downloadPngBtn?.addEventListener('click', () => {
+            this.downloadPackagingSnapshot('png');
+        });
+
+        this.els.downloadJpgBtn?.addEventListener('click', () => {
+            this.downloadPackagingSnapshot('jpg');
         });
 
         // Detailed product part coloring & finish controls
@@ -897,6 +916,53 @@ export class RuangProdukStudio {
         };
         this.state.lastRendered = draftPayload;
         this.applyRenderedVisuals(draftPayload, 'live');
+    }
+
+    async downloadPackagingSnapshot(format = 'png') {
+        const safeFormat = format === 'jpg' ? 'jpg' : 'png';
+        const webglCanvas = this.scene?.captureSnapshotCanvas();
+        if (!webglCanvas) {
+            setSafeText(
+                this.els.viewportStatusSubtitle,
+                'Kanvas 3D belum siap atau WebGL tidak tersedia untuk mengunduh gambar.',
+            );
+            return;
+        }
+
+        const btn = safeFormat === 'jpg' ? this.els.downloadJpgBtn : this.els.downloadPngBtn;
+        if (btn) {
+            btn.disabled = true;
+        }
+
+        try {
+            const productName =
+                this.state.lastRendered?.productName ||
+                this.els.productNameInput?.value ||
+                'ruang-produk-3d';
+            const shape = this.state.lastRendered?.shape || this.getSelectedShape();
+            const filename = buildSafeExportFilename(productName, shape, safeFormat);
+
+            const exportCanvas = compositeExportCanvas(webglCanvas, {
+                format: safeFormat,
+                backgroundTemplate: this.state.backgroundTemplate,
+                isDark: this.themeManager?.isDark() ?? false,
+                accentHex: this.state.partColors?.bodyColor ?? '#2563eb',
+            });
+
+            await downloadCanvasAsImage(exportCanvas, {
+                filename,
+                format: safeFormat,
+            });
+        } catch {
+            setSafeText(
+                this.els.viewportStatusSubtitle,
+                'Gagal mengekspor gambar 3D. Pastikan browser mendukung unduhan kanvas.',
+            );
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+            }
+        }
     }
 
     syncPreviewModeUi() {

@@ -60,6 +60,28 @@
                 <i data-lucide="maximize-2" class="h-3.5 w-3.5" aria-hidden="true"></i>
                 <span>Reset Sudut</span>
             </button>
+
+            <div class="inline-flex items-center rounded-xl border border-blue-200 bg-white p-0.5 dark:border-blue-800 dark:bg-[#091224]" role="group" aria-label="Unduh gambar model 3D">
+                <button
+                    id="download-png-btn"
+                    type="button"
+                    class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 dark:text-sky-300 dark:hover:bg-blue-950/60"
+                    title="Unduh gambar model 3D dalam format PNG"
+                >
+                    <i data-lucide="download" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                    <span>Unduh PNG</span>
+                </button>
+                <span class="h-4 w-px bg-blue-100 dark:bg-blue-900" aria-hidden="true"></span>
+                <button
+                    id="download-jpg-btn"
+                    type="button"
+                    class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 dark:text-slate-200 dark:hover:bg-blue-950/60"
+                    title="Unduh gambar model 3D dalam format JPG"
+                >
+                    <i data-lucide="image-down" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                    <span>Unduh JPG</span>
+                </button>
+            </div>
         </div>
     </div>
 
