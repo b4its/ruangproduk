@@ -50,17 +50,6 @@
             </button>
 
             <button
-                id="toggle-3d-heatmap-btn"
-                type="button"
-                disabled
-                aria-pressed="false"
-                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-blue-800 dark:bg-[#091224] dark:text-slate-300 dark:hover:bg-blue-950/60"
-            >
-                <i data-lucide="flame" class="h-3.5 w-3.5 text-amber-500" aria-hidden="true"></i>
-                <span>Heatmap 3D</span>
-            </button>
-
-            <button
                 id="reset-camera-btn"
                 type="button"
                 class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 dark:border-blue-800 dark:bg-[#091224] dark:text-slate-200 dark:hover:bg-blue-950/60"

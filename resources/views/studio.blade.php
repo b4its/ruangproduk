@@ -18,7 +18,7 @@
                         :background-templates="$backgroundTemplates"
                     />
 
-                    <x-studio.analysis-panel />
+                    <x-studio.customization-panel />
 
                     <x-studio.shelf-simulator />
 

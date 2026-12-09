@@ -16,13 +16,13 @@ class StudioController extends Controller
             [
                 'value' => 'box',
                 'label' => 'Kotak Kemasan',
-                'description' => 'Dus lipat ritel & kemasan kopi/snack',
+                'description' => 'Dus lipat ritel & kemasan kopi',
                 'icon' => 'package',
             ],
             [
                 'value' => 'bottle',
                 'label' => 'Botol',
-                'description' => 'Label silinder minuman & skincare',
+                'description' => 'Botol minuman & sirup silinder',
                 'icon' => 'milk',
             ],
             [
@@ -30,6 +30,24 @@ class StudioController extends Controller
                 'label' => 'Standing Pouch',
                 'description' => 'Kemasan fleksibel berdiri ber-zip',
                 'icon' => 'shopping-bag',
+            ],
+            [
+                'value' => 'can',
+                'label' => 'Kaleng Minuman',
+                'description' => 'Kaleng kopi siap minum & soda',
+                'icon' => 'cup-soda',
+            ],
+            [
+                'value' => 'jar',
+                'label' => 'Toples / Jar',
+                'description' => 'Toples madu, sambal & camilan',
+                'icon' => 'archive',
+            ],
+            [
+                'value' => 'pump',
+                'label' => 'Botol Pump',
+                'description' => 'Botol skincare, sabun & serum',
+                'icon' => 'spray-can',
             ],
         ];
 
