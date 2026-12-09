@@ -7,6 +7,8 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+        <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
         <meta name="description" content="Ruang Produk — Studio web interaktif UMKM untuk pratinjau kemasan 2D ke 3D, analisis skor kontras visual, heatmap perhatian mata, dan simulasi rak kompetitor.">
 
         <title>{{ $title }}</title>
