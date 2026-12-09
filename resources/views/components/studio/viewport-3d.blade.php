@@ -1,0 +1,94 @@
+@props([
+    'lightingModes' => [],
+])
+
+<section class="overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-sm shadow-blue-950/5 transition-colors duration-200 dark:border-blue-900/60 dark:bg-[#0d182e]">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 px-5 py-3.5 dark:border-blue-900/60">
+        <div class="flex min-w-0 items-center gap-2.5">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white dark:bg-blue-500">
+                <i data-lucide="box" class="h-4 w-4" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <h2 id="viewport-product-title" class="truncate text-sm font-bold text-slate-900 dark:text-white">
+                        Pratinjau Placeholder 3D
+                    </h2>
+                    <span id="viewport-shape-badge" class="shrink-0 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-800 dark:bg-blue-950 dark:text-sky-300">
+                        Mode Placeholder
+                    </span>
+                </div>
+                <p id="viewport-status-subtitle" class="truncate text-xs text-slate-500 dark:text-slate-400">
+                    Seret model 3D untuk memutar 360 derajat atau gulir untuk memperbesar
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            {{-- Store lighting simulation --}}
+            <div class="inline-flex items-center rounded-xl border border-blue-200 bg-blue-50/70 p-0.5 dark:border-blue-900/70 dark:bg-[#091224]" role="group" aria-label="Simulasi pencahayaan toko">
+                @foreach ($lightingModes as $index => $mode)
+                    <button
+                        type="button"
+                        data-lighting-mode="{{ $mode['value'] }}"
+                        aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
+                        class="lighting-mode-btn cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition {{ $index === 0 ? 'bg-blue-600 text-white shadow-2xs dark:bg-blue-500' : 'text-slate-600 hover:text-blue-700 dark:text-slate-300 dark:hover:text-sky-300' }}"
+                    >
+                        {{ $mode['label'] }}
+                    </button>
+                @endforeach
+            </div>
+
+            <button
+                id="toggle-autorotate-btn"
+                type="button"
+                aria-pressed="true"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 dark:border-blue-800 dark:bg-[#091224] dark:text-sky-300 dark:hover:bg-blue-950/60"
+            >
+                <i data-lucide="refresh-cw" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                <span>Putar Otomatis</span>
+            </button>
+
+            <button
+                id="toggle-3d-heatmap-btn"
+                type="button"
+                disabled
+                aria-pressed="false"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-blue-800 dark:bg-[#091224] dark:text-slate-300 dark:hover:bg-blue-950/60"
+            >
+                <i data-lucide="flame" class="h-3.5 w-3.5 text-amber-500" aria-hidden="true"></i>
+                <span>Heatmap 3D</span>
+            </button>
+
+            <button
+                id="reset-camera-btn"
+                type="button"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 dark:border-blue-800 dark:bg-[#091224] dark:text-slate-200 dark:hover:bg-blue-950/60"
+            >
+                <i data-lucide="maximize-2" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                <span>Reset Sudut</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="studio-viewport-grid relative h-[360px] w-full sm:h-[430px]">
+        <div id="three-viewport" class="h-full w-full cursor-grab active:cursor-grabbing"></div>
+
+        <div id="webgl-fallback-banner" class="hidden absolute inset-0 flex-col items-center justify-center gap-2 bg-blue-50/90 p-6 text-center dark:bg-[#091224]/90">
+            <i data-lucide="alert-circle" class="h-7 w-7 text-blue-600 dark:text-sky-400" aria-hidden="true"></i>
+            <p class="text-sm font-bold text-slate-900 dark:text-white">WebGL tidak aktif pada peramban ini</p>
+            <p class="max-w-md text-xs text-slate-600 dark:text-slate-400">
+                Analisis skor kontras visual, overlay heatmap 2D, dan simulasi rak kompetitor tetap dapat digunakan sepenuhnya.
+            </p>
+        </div>
+
+        <div class="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white/85 px-3 py-1 text-[11px] font-medium text-slate-700 backdrop-blur-sm dark:border-blue-800/80 dark:bg-[#091224]/85 dark:text-slate-300">
+                <i data-lucide="scan-eye" class="h-3.5 w-3.5 text-blue-600 dark:text-sky-400" aria-hidden="true"></i>
+                <span>Drag: Putar 360° • Scroll/Pinch: Zoom</span>
+            </span>
+            <span id="viewport-lighting-pill" class="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white/85 px-3 py-1 text-[11px] font-semibold text-blue-700 backdrop-blur-sm dark:border-blue-800/80 dark:bg-[#091224]/85 dark:text-sky-300">
+                Pencahayaan: Studio
+            </span>
+        </div>
+    </div>
+</section>
