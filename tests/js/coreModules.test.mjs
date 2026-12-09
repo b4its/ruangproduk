@@ -26,6 +26,10 @@ import {
     loadHistory,
     saveHistoryEntry,
 } from '../../resources/js/core/historyStore.js';
+import {
+    buildSafeExportFilename,
+    resolveExportBackgroundFill,
+} from '../../resources/js/core/imageExporter.js';
 
 function createMemoryStorage() {
     const map = new Map();
@@ -280,4 +284,33 @@ test('historyStore persists sanitized entries under shelfclash_3d_history and re
     clearHistory(storage);
     assert.equal(storage.getItem(HISTORY_STORAGE_KEY), null);
     assert.deepEqual(loadHistory(storage), []);
+});
+
+test('imageExporter sanitizes download filenames and resolves opaque JPG backgrounds', () => {
+    assert.equal(
+        buildSafeExportFilename('../../<script>Kopi Arabika</script>', 'box', 'png'),
+        'script-kopi-arabika-script-box.png',
+    );
+    assert.equal(
+        buildSafeExportFilename('Teh Melati Premium', 'bottle', 'jpg'),
+        'teh-melati-premium-bottle.jpg',
+    );
+    // Rejects prototype property names and unknown extensions, falling back to png
+    assert.equal(
+        buildSafeExportFilename('Produk Uji', 'can', 'toString'),
+        'produk-uji-can.png',
+    );
+    assert.equal(
+        buildSafeExportFilename('!!!', '', 'png'),
+        'ruang-produk-3d.png',
+    );
+
+    assert.deepEqual(
+        resolveExportBackgroundFill({ format: 'png', backgroundTemplate: 'transparent' }),
+        { type: 'transparent' },
+    );
+    assert.deepEqual(
+        resolveExportBackgroundFill({ format: 'jpg', backgroundTemplate: 'transparent' }),
+        { type: 'solid', color: '#ffffff' },
+    );
 });

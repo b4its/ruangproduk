@@ -26,7 +26,11 @@ it('displays all six 3D packaging templates, presets, and studio actions', funct
         ->assertSee('Gunakan Preset Kemasan 1')
         ->assertSee('Gunakan Preset Kemasan 2')
         ->assertSee('Render 3D & Analisis Visual')
-        ->assertSee('Reset Data Demo');
+        ->assertSee('Reset Data Demo')
+        ->assertSee('download-png-btn')
+        ->assertSee('download-jpg-btn')
+        ->assertSee('Unduh PNG')
+        ->assertSee('Unduh JPG');
 });
 
 it('includes detailed part color customization, surface finishes, background templates, and removes saliency heatmap', function () {
