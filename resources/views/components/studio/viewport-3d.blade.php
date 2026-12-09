@@ -17,6 +17,9 @@
                     <span id="viewport-shape-badge" class="shrink-0 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-800 dark:bg-blue-950 dark:text-sky-300">
                         Mode Placeholder
                     </span>
+                    <span id="viewport-preview-badge" class="shrink-0 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:border-sky-500/30 dark:bg-sky-950/60 dark:text-sky-300">
+                        Menunggu Desain
+                    </span>
                 </div>
                 <p id="viewport-status-subtitle" class="truncate text-xs text-slate-500 dark:text-slate-400">
                     Seret model 3D untuk memutar 360 derajat atau gulir untuk memperbesar
@@ -60,26 +63,53 @@
         </div>
     </div>
 
-    <div class="flex flex-col gap-2 border-b border-blue-100 bg-blue-50/40 px-4 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5 dark:border-blue-900/60 dark:bg-[#091224]/70">
-        <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400">
-            Template Latar Belakang
-        </span>
-        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Template latar belakang 3D">
-            @foreach ($backgroundTemplates as $index => $tpl)
+    <div class="flex flex-col gap-2.5 border-b border-blue-100 bg-blue-50/40 px-4 py-2.5 sm:px-5 dark:border-blue-900/60 dark:bg-[#091224]/70">
+        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400">
+                Mode Pratinjau
+            </span>
+            <div class="grid grid-cols-2 gap-1.5 sm:inline-flex" role="group" aria-label="Pilih sumber pratinjau 3D">
                 <button
+                    id="preview-mode-live-btn"
                     type="button"
-                    data-bg-template="{{ $tpl['value'] }}"
-                    aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
-                    class="bg-template-btn inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition sm:px-2.5 {{ $index === 0 ? 'border-blue-600 bg-blue-600 text-white shadow-2xs dark:border-sky-400 dark:bg-sky-500 dark:text-slate-950' : 'border-blue-200 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50 dark:border-blue-900 dark:bg-[#0d182e] dark:text-slate-200 dark:hover:border-sky-400' }}"
+                    aria-pressed="true"
+                    class="cursor-pointer rounded-lg border border-blue-600 bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-2xs transition dark:border-sky-400 dark:bg-sky-500 dark:text-slate-950"
                 >
-                    <span
-                        class="h-3 w-3 shrink-0 rounded-full border border-slate-300/80 dark:border-slate-600"
-                        style="background: {{ $tpl['dot'] }};"
-                        aria-hidden="true"
-                    ></span>
-                    <span>{{ $tpl['label'] }}</span>
+                    Pratinjau Konfigurasi (Real-Time)
                 </button>
-            @endforeach
+                <button
+                    id="preview-mode-official-btn"
+                    type="button"
+                    disabled
+                    aria-pressed="false"
+                    class="cursor-pointer rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-blue-400 disabled:cursor-not-allowed disabled:opacity-45 dark:border-blue-900 dark:bg-[#0d182e] dark:text-slate-200"
+                >
+                    Pratinjau Resmi / Riwayat
+                </button>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400">
+                Template Latar Belakang
+            </span>
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Template latar belakang 3D">
+                @foreach ($backgroundTemplates as $index => $tpl)
+                    <button
+                        type="button"
+                        data-bg-template="{{ $tpl['value'] }}"
+                        aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
+                        class="bg-template-btn inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition sm:px-2.5 {{ $index === 0 ? 'border-blue-600 bg-blue-600 text-white shadow-2xs dark:border-sky-400 dark:bg-sky-500 dark:text-slate-950' : 'border-blue-200 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50 dark:border-blue-900 dark:bg-[#0d182e] dark:text-slate-200 dark:hover:border-sky-400' }}"
+                    >
+                        <span
+                            class="h-3 w-3 shrink-0 rounded-full border border-slate-300/80 dark:border-slate-600"
+                            style="background: {{ $tpl['dot'] }};"
+                            aria-hidden="true"
+                        ></span>
+                        <span>{{ $tpl['label'] }}</span>
+                    </button>
+                @endforeach
+            </div>
         </div>
     </div>
 
