@@ -11,6 +11,7 @@ export const PACKAGING_SHAPE_LABELS = {
 
 const VALID_SHAPES = new Set(Object.keys(PACKAGING_SHAPE_LABELS));
 const SAFE_DATA_URL_PATTERN = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const SAFE_HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
 function getStorage(customStorage) {
     if (customStorage) {
@@ -63,6 +64,12 @@ export function normalizeHistoryEntry(raw) {
         ? new Date().toISOString()
         : timestampDate.toISOString();
 
+    const baseColorMode = raw.baseColorMode === 'custom' ? 'custom' : 'auto';
+    const baseColor =
+        typeof raw.baseColor === 'string' && SAFE_HEX_COLOR_PATTERN.test(raw.baseColor.trim())
+            ? raw.baseColor.trim().toLowerCase()
+            : null;
+
     return {
         id:
             typeof raw.id === 'string' && raw.id.trim().length > 0
@@ -73,6 +80,8 @@ export function normalizeHistoryEntry(raw) {
         shapeLabel: PACKAGING_SHAPE_LABELS[shape],
         contrastScore,
         sourceType: typeof raw.sourceType === 'string' ? raw.sourceType.slice(0, 32) : 'upload',
+        baseColorMode: baseColorMode === 'custom' && baseColor ? 'custom' : 'auto',
+        baseColor,
         thumbnailDataUrl,
         timestamp,
     };
