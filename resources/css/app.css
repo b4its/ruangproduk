@@ -50,6 +50,44 @@
     background-size: 100% 100%, 28px 28px, 28px 28px;
 }
 
+.viewport-bg-transparent {
+    background-color: #f8fafc;
+    background-image:
+        linear-gradient(45deg, rgba(148, 163, 184, 0.18) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(148, 163, 184, 0.18) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.18) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.18) 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+.dark .viewport-bg-transparent {
+    background-color: #091224;
+    background-image:
+        linear-gradient(45deg, rgba(51, 65, 85, 0.42) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(51, 65, 85, 0.42) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(51, 65, 85, 0.42) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(51, 65, 85, 0.42) 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+.viewport-bg-blue-gradient {
+    background: radial-gradient(circle at 50% 35%, #dbeafe 0%, #bfdbfe 42%, #93c5fd 100%);
+}
+
+.dark .viewport-bg-blue-gradient {
+    background: radial-gradient(circle at 50% 35%, #1d4ed8 0%, #1e3a8a 48%, #091224 100%);
+}
+
+.viewport-bg-boutique-warm {
+    background: radial-gradient(circle at 50% 35%, #fffbeb 0%, #fef3c7 52%, #e2e8f0 100%);
+}
+
+.dark .viewport-bg-boutique-warm {
+    background: radial-gradient(circle at 50% 35%, #451a03 0%, #1e1b2e 55%, #091224 100%);
+}
+
 .shelf-blur-target {
     transition: filter 420ms cubic-bezier(0.4, 0, 0.2, 1), transform 420ms cubic-bezier(0.4, 0, 0.2, 1);
 }
