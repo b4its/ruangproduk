@@ -1,9 +1,67 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-brand-50: #eff6ff;
+    --color-brand-100: #dbeafe;
+    --color-brand-200: #bfdbfe;
+    --color-brand-300: #93c5fd;
+    --color-brand-400: #60a5fa;
+    --color-brand-500: #3b82f6;
+    --color-brand-600: #2563eb;
+    --color-brand-700: #1d4ed8;
+    --color-brand-800: #1e40af;
+    --color-brand-900: #1e3a8a;
+    --color-brand-950: #0f172a;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+    }
+
+    html.dark {
+        color-scheme: dark;
+    }
+}
+
+.studio-viewport-grid {
+    background-image:
+        radial-gradient(circle at 50% 35%, rgba(37, 99, 235, 0.14), transparent 62%),
+        linear-gradient(to right, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+.dark .studio-viewport-grid {
+    background-image:
+        radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.14), transparent 60%),
+        linear-gradient(to right, rgba(59, 130, 246, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.09) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+.shelf-blur-target {
+    transition: filter 420ms cubic-bezier(0.4, 0, 0.2, 1), transform 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.shelf-blur-active {
+    filter: blur(5.5px) saturate(1.05);
+}
+
+input[type='range'].rp-range {
+    accent-color: #2563eb;
+}
+
+.dark input[type='range'].rp-range {
+    accent-color: #38bdf8;
 }
