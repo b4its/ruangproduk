@@ -233,8 +233,35 @@ input[type='range'].rp-range {
         linear-gradient(180deg, rgba(11, 19, 43, 0.92) 0%, rgba(6, 11, 26, 0.96) 100%);
 }
 
+@keyframes rp-orbit-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.rp-orbit-spin {
+    animation: rp-orbit-spin 24s linear infinite;
+}
+
+.rp-bento-preview {
+    background: linear-gradient(145deg, rgba(240, 245, 255, 0.92), rgba(255, 255, 255, 0.78));
+    border: 1px solid rgba(191, 219, 254, 0.85);
+}
+
+.dark .rp-bento-preview {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.85), rgba(11, 19, 43, 0.92));
+    border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .rp-btn-primary::after {
         display: none;
+    }
+
+    .rp-orbit-spin {
+        animation: none;
     }
 }
