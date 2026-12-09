@@ -10,6 +10,8 @@
         <meta name="description" content="Ruang Produk — Studio web interaktif UMKM untuk pratinjau kemasan 2D ke 3D, analisis skor kontras visual, heatmap perhatian mata, dan simulasi rak kompetitor.">
 
         <title>{{ $title }}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+        <meta name="theme-color" content="#0052FF">
 
         <script>
             (function () {

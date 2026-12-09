@@ -6,7 +6,9 @@ it('renders the Ruang Produk guest workspace without requiring authentication', 
     $response->assertOk()
         ->assertViewIs('studio')
         ->assertSee('Ruang Produk')
-        ->assertSee('Mode Tamu Aktif')
+        ->assertSee('favicon.svg')
+        ->assertSee('rp-logo-grad')
+        ->assertSee('Mode Tamu')
         ->assertDontSee('Log in')
         ->assertDontSee('Register');
 });

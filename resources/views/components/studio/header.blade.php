@@ -1,15 +1,13 @@
 <header class="sticky top-0 z-30 border-b border-blue-200/80 bg-white/80 backdrop-blur-xl transition-colors duration-200 dark:border-sky-500/20 dark:bg-[#060d1c]/85">
     <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-2.5 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-8">
         <div class="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 text-white shadow-lg shadow-blue-600/30 ring-1 ring-white/30 sm:h-11 sm:w-11 dark:from-blue-500 dark:to-cyan-400 dark:shadow-sky-500/25">
-                <i data-lucide="box" class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true"></i>
-            </div>
+            <x-studio.brand-logo size-class="h-10 w-10 sm:h-11 sm:w-11" />
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                    <h1 class="whitespace-nowrap text-base font-bold tracking-tight text-slate-900 sm:text-xl dark:text-white">
-                        Ruang Produk
+                    <h1 class="whitespace-nowrap text-base font-extrabold tracking-tight sm:text-xl">
+                        <span class="text-[#0B132B] dark:text-[#F0F5FF]">Ruang</span><span class="text-[#0052FF] dark:text-[#00C2FF]">Produk</span>
                     </h1>
-                    <span class="hidden items-center gap-1 whitespace-nowrap rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 lg:inline-flex dark:border-blue-800 dark:bg-blue-950/70 dark:text-blue-300">
+                    <span class="hidden items-center gap-1 whitespace-nowrap rounded-full border border-blue-200 bg-[#F0F5FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0052FF] lg:inline-flex dark:border-sky-500/30 dark:bg-[#0B132B] dark:text-[#00C2FF]">
                         <i data-lucide="sparkles" class="h-3 w-3" aria-hidden="true"></i>
                         <span>Studio Kemasan 3D</span>
                     </span>

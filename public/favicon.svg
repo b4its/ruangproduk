@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+    <defs>
+        <linearGradient id="rp-grad-main" x1="18" y1="16" x2="110" y2="112" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00C2FF" />
+            <stop offset="55%" stop-color="#0075FF" />
+            <stop offset="100%" stop-color="#0052FF" />
+        </linearGradient>
+        <linearGradient id="rp-grad-left" x1="26" y1="62" x2="64" y2="112" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0088FF" />
+            <stop offset="100%" stop-color="#0044CC" />
+        </linearGradient>
+        <linearGradient id="rp-grad-right" x1="64" y1="62" x2="102" y2="112" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00C2FF" />
+            <stop offset="100%" stop-color="#0052FF" />
+        </linearGradient>
+    </defs>
+
+    <!-- Rounded app icon background -->
+    <rect width="128" height="128" rx="28" fill="#0B132B" />
+
+    <!-- Top-left & top-right open flaps -->
+    <polygon points="64,16 32,33 46,43 64,33" fill="#00C2FF" />
+    <polygon points="64,16 96,33 82,43 64,33" fill="#0095FF" />
+
+    <!-- Front-left & front-right open flaps -->
+    <polygon points="30,45 14,57 44,72 60,60" fill="url(#rp-grad-main)" />
+    <polygon points="98,45 114,57 84,72 68,60" fill="#00C2FF" />
+
+    <!-- Glowing center orb -->
+    <circle cx="64" cy="48" r="14" fill="url(#rp-grad-main)" />
+    <circle cx="59" cy="43" r="4.2" fill="#F0F5FF" />
+    <circle cx="69" cy="53" r="1.8" fill="#BAE6FD" opacity="0.85" />
+
+    <!-- Isometric box body -->
+    <polygon points="32,69 64,85 64,113 32,96" fill="url(#rp-grad-left)" />
+    <polygon points="96,69 64,85 64,113 96,96" fill="url(#rp-grad-right)" />
+    <polygon points="64,61 93,74 64,86 35,74" fill="#0B132B" opacity="0.45" />
+</svg>
