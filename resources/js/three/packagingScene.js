@@ -4,10 +4,14 @@ import {
     buildPackagingTexture,
     createBottlePackagingMesh,
     createBoxPackagingMesh,
+    createCanPackagingMesh,
+    createJarPackagingMesh,
     createPlaceholderPackagingMesh,
+    createPumpPackagingMesh,
     createStandingPouchMesh,
+    derivePartColorsFromHex,
     disposeObject3D,
-    extractEdgeAccentColor,
+    extractEdgeAccentHex,
     normalizeHexColor,
 } from './packagingMeshes.js';
 
@@ -53,11 +57,6 @@ const LIGHTING_PRESETS = {
     },
 };
 
-/**
- * Create soft floor contact shadow texture below the 3D packaging object.
- *
- * @returns {THREE.CanvasTexture}
- */
 function createGroundShadowTexture() {
     const canvas = document.createElement('canvas');
     canvas.width = 256;
@@ -89,7 +88,8 @@ export class PackagingStudioScene {
         this.isDark = isDark;
         this.autoRotate = true;
         this.lightingMode = 'studio';
-        this.baseColorHex = null; // null => auto-match uploaded/preset image
+        this.partColors = null;
+        this.finish = 'satin';
         this.currentModelState = null; // null => placeholder
         this.disposed = false;
         this.webglSupported = true;
@@ -135,14 +135,12 @@ export class PackagingStudioScene {
         this.controls.autoRotate = true;
         this.controls.autoRotateSpeed = 1.15;
 
-        // Lighting rig
         this.ambientLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e3a8a, 0.85);
         this.keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
         this.fillLight = new THREE.DirectionalLight(0x93c5fd, 0.95);
         this.rimLight = new THREE.DirectionalLight(0x38bdf8, 1.05);
         this.scene.add(this.ambientLight, this.keyLight, this.fillLight, this.rimLight);
 
-        // Subtle shadow pad & studio ring
         const shadowGeo = new THREE.PlaneGeometry(3.2, 3.2);
         const shadowMat = new THREE.MeshBasicMaterial({
             map: createGroundShadowTexture(),
@@ -178,72 +176,64 @@ export class PackagingStudioScene {
         this.animate();
     }
 
-    /**
-     * Render default placeholder geometry in initial guest state.
-     */
     showPlaceholder() {
         if (!this.webglSupported) {
             return;
         }
         this.currentModelState = null;
-        this.replaceActiveMesh(createPlaceholderPackagingMesh(this.isDark, this.baseColorHex));
+        this.replaceActiveMesh(createPlaceholderPackagingMesh(this.isDark, this.partColors));
         this.controls.autoRotate = this.autoRotate;
         this.controls.autoRotateSpeed = 0.85;
     }
 
     /**
      * Render selected packaging geometry wrapped with 2D design texture
-     * and optional saliency heatmap overlay.
+     * and detailed per-part material colors & surface finish.
      *
      * @param {{
-     *   shape: 'box' | 'bottle' | 'pouch',
+     *   shape: 'box' | 'bottle' | 'pouch' | 'can' | 'jar' | 'pump',
      *   sourceCanvas: HTMLCanvasElement,
-     *   heatmapCanvas?: HTMLCanvasElement | null,
-     *   showHeatmapOn3D?: boolean,
-     *   heatmapOpacity?: number,
-     *   baseColor?: string | null
+     *   partColors?: { bodyColor: string, topColor: string, sideColor: string, bottomColor: string } | null,
+     *   finish?: string
      * }} params
      */
-    renderPackaging({
-        shape,
-        sourceCanvas,
-        heatmapCanvas = null,
-        showHeatmapOn3D = false,
-        heatmapOpacity = 0.65,
-        baseColor = undefined,
-    }) {
+    renderPackaging({ shape, sourceCanvas, partColors = undefined, finish = undefined }) {
         if (!this.webglSupported || !sourceCanvas) {
             return;
         }
 
-        if (baseColor !== undefined) {
-            this.baseColorHex = baseColor ? normalizeHexColor(baseColor) : null;
+        if (partColors !== undefined) {
+            this.partColors = partColors;
         }
+        if (finish !== undefined) {
+            this.finish = finish;
+        }
+
+        const resolvedParts =
+            this.partColors || derivePartColorsFromHex(extractEdgeAccentHex(sourceCanvas));
 
         this.currentModelState = {
             shape,
             sourceCanvas,
-            heatmapCanvas,
-            showHeatmapOn3D,
-            heatmapOpacity,
-            baseColor: this.baseColorHex,
+            partColors: resolvedParts,
+            finish: this.finish,
         };
 
-        const texture = buildPackagingTexture(sourceCanvas, heatmapCanvas, {
-            showHeatmap: showHeatmapOn3D,
-            heatmapOpacity,
-        });
-        const accentColor = this.baseColorHex
-            ? new THREE.Color(this.baseColorHex)
-            : extractEdgeAccentColor(sourceCanvas);
+        const texture = buildPackagingTexture(sourceCanvas);
 
         let nextGroup;
         if (shape === 'bottle') {
-            nextGroup = createBottlePackagingMesh(texture, accentColor);
+            nextGroup = createBottlePackagingMesh(texture, resolvedParts, this.finish);
         } else if (shape === 'pouch') {
-            nextGroup = createStandingPouchMesh(texture, accentColor);
+            nextGroup = createStandingPouchMesh(texture, resolvedParts, this.finish);
+        } else if (shape === 'can') {
+            nextGroup = createCanPackagingMesh(texture, resolvedParts, this.finish);
+        } else if (shape === 'jar') {
+            nextGroup = createJarPackagingMesh(texture, resolvedParts, this.finish);
+        } else if (shape === 'pump') {
+            nextGroup = createPumpPackagingMesh(texture, resolvedParts, this.finish);
         } else {
-            nextGroup = createBoxPackagingMesh(texture, accentColor);
+            nextGroup = createBoxPackagingMesh(texture, resolvedParts, this.finish);
         }
 
         this.replaceActiveMesh(nextGroup);
@@ -252,35 +242,34 @@ export class PackagingStudioScene {
     }
 
     /**
-     * Re-apply 3D texture when heatmap overlay toggle or opacity changes without resetting camera.
+     * Apply per-part colors and surface finish live without resetting camera.
      *
-     * @param {{ showHeatmapOn3D: boolean, heatmapOpacity: number }} options
+     * @param {{ partColors?: object | null, finish?: string }} config
      */
-    updateHeatmapProjection({ showHeatmapOn3D, heatmapOpacity }) {
-        if (!this.currentModelState || !this.webglSupported) {
-            return;
+    setMaterialConfig({ partColors = undefined, finish = undefined } = {}) {
+        if (partColors !== undefined) {
+            this.partColors = partColors
+                ? {
+                      bodyColor: normalizeHexColor(partColors.bodyColor),
+                      topColor: normalizeHexColor(partColors.topColor),
+                      sideColor: normalizeHexColor(partColors.sideColor),
+                      bottomColor: normalizeHexColor(partColors.bottomColor),
+                  }
+                : null;
         }
-        this.renderPackaging({
-            ...this.currentModelState,
-            showHeatmapOn3D,
-            heatmapOpacity,
-        });
-    }
+        if (finish !== undefined) {
+            this.finish = finish;
+        }
 
-    /**
-     * Update 3D base color (null = automatically follow uploaded/preset image color).
-     *
-     * @param {string | null} hexOrNull
-     */
-    setBaseColor(hexOrNull) {
-        this.baseColorHex = hexOrNull ? normalizeHexColor(hexOrNull) : null;
         if (!this.webglSupported) {
             return;
         }
+
         if (this.currentModelState) {
             this.renderPackaging({
                 ...this.currentModelState,
-                baseColor: this.baseColorHex,
+                partColors: this.partColors,
+                finish: this.finish,
             });
         } else {
             this.showPlaceholder();
@@ -312,11 +301,6 @@ export class PackagingStudioScene {
         }
     }
 
-    /**
-     * Toggle pure transparent mode (hides studio turntable ring while keeping WebGL alpha clear).
-     *
-     * @param {boolean} isTransparent
-     */
     setTransparentBackdrop(isTransparent) {
         if (!this.webglSupported) {
             return;
