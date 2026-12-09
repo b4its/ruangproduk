@@ -45,7 +45,11 @@
                 data-finish="{{ $preset['finish'] }}"
                 class="detail-theme-preset-btn inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/60 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-blue-500 hover:bg-blue-100/70 dark:border-blue-900 dark:bg-[#091224] dark:text-slate-200 dark:hover:border-sky-400"
             >
-                <span class="h-2.5 w-2.5 rounded-full border border-slate-300" style="background-color: {{ $preset['body'] }};" aria-hidden="true"></span>
+                <span class="flex items-center -space-x-1" aria-hidden="true">
+                    <span class="h-2.5 w-2.5 rounded-full border border-white dark:border-[#091224]" style="background-color: {{ $preset['body'] }};"></span>
+                    <span class="h-2.5 w-2.5 rounded-full border border-white dark:border-[#091224]" style="background-color: {{ $preset['top'] }};"></span>
+                    <span class="h-2.5 w-2.5 rounded-full border border-white dark:border-[#091224]" style="background-color: {{ $preset['side'] }};"></span>
+                </span>
                 <span>{{ $preset['label'] }}</span>
             </button>
         @endforeach
