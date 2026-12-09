@@ -16,6 +16,25 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    build: {
+        chunkSizeWarningLimit: 600,
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: 'vendor-three',
+                            test: /node_modules\/three/,
+                        },
+                        {
+                            name: 'vendor-lucide',
+                            test: /node_modules\/lucide/,
+                        },
+                    ],
+                },
+            },
+        },
+    },
     server: {
         host: '0.0.0.0',
         port: 5173,

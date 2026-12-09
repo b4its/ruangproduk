@@ -19,10 +19,10 @@ import {
     createIcons,
 } from 'lucide';
 import { ThemeManager } from './core/themeManager.js';
-import { RuangProdukStudio } from './ui/studioController.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     if (document.getElementById('studio-render-form')) {
+        const { RuangProdukStudio } = await import('./ui/studioController.js');
         const studio = new RuangProdukStudio();
         studio.init();
         return;
