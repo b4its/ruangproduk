@@ -338,12 +338,19 @@ export function createBottlePackagingMesh(artworkTexture, accentColor) {
     ringMesh.position.y = 1.03;
     group.add(ringMesh);
 
-    // Wrap-around label sleeve centered on cylindrical body
-    const labelGeo = new THREE.CylinderGeometry(0.678, 0.678, 1.38, 64, 1, true);
-    // Rotate so texture center faces +Z camera by default
-    labelGeo.rotateY(-Math.PI / 2);
+    // Wrap-around label sleeve centered on cylindrical body (u=0.5 faces +Z after rotateY(PI))
+    const labelRadius = 0.678;
+    const labelHeight = 1.38;
+    const labelGeo = new THREE.CylinderGeometry(labelRadius, labelRadius, labelHeight, 64, 1, true);
+    labelGeo.rotateY(Math.PI);
+
+    const wrapTexture = buildBottleWrapTexture(artworkTexture, accentColor);
+    if (wrapTexture !== artworkTexture) {
+        artworkTexture.dispose();
+    }
+
     const labelMat = new THREE.MeshStandardMaterial({
-        map: artworkTexture,
+        map: wrapTexture,
         roughness: 0.28,
         metalness: 0.04,
         side: THREE.FrontSide,
@@ -354,6 +361,61 @@ export function createBottlePackagingMesh(artworkTexture, accentColor) {
     group.add(labelMesh);
 
     return group;
+}
+
+/**
+ * Composite the 2D packaging artwork at its natural aspect ratio onto a cylindrical
+ * wrap-around label texture so typography is never stretched around the bottle.
+ *
+ * @param {THREE.Texture} artworkTexture
+ * @param {THREE.Color} accentColor
+ * @returns {THREE.Texture}
+ */
+function buildBottleWrapTexture(artworkTexture, accentColor) {
+    const img = artworkTexture?.image;
+    if (!img || !img.width || !img.height) {
+        return artworkTexture;
+    }
+
+    const wrapW = 2048;
+    const wrapH = 660;
+    const canvas = document.createElement('canvas');
+    canvas.width = wrapW;
+    canvas.height = wrapH;
+    const ctx = canvas.getContext('2d');
+
+    const baseHex = `#${accentColor.getHexString()}`;
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, wrapW, wrapH);
+
+    // Subtle metallic trim bands top & bottom
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.fillRect(0, 0, wrapW, 12);
+    ctx.fillRect(0, wrapH - 12, wrapW, 12);
+
+    // Preserve natural aspect ratio for the front label (centered at u = 0.5)
+    const artAspect = img.width / img.height;
+    const drawH = wrapH - 32;
+    const drawW = Math.min(wrapW * 0.44, drawH * artAspect);
+    const frontX = (wrapW - drawW) / 2;
+    ctx.drawImage(img, frontX, 16, drawW, drawH);
+
+    // Subtle secondary label echo on the back face (u = 0 / 1)
+    const backScale = 0.82;
+    const backW = drawW * backScale;
+    const backH = drawH * backScale;
+    const backY = (wrapH - backH) / 2;
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.drawImage(img, -backW / 2, backY, backW, backH);
+    ctx.drawImage(img, wrapW - backW / 2, backY, backW, backH);
+    ctx.restore();
+
+    const wrapTex = new THREE.CanvasTexture(canvas);
+    wrapTex.colorSpace = THREE.SRGBColorSpace;
+    wrapTex.anisotropy = 8;
+    wrapTex.needsUpdate = true;
+    return wrapTex;
 }
 
 /**
