@@ -26,7 +26,7 @@ it('displays all six 3D packaging templates, presets, and studio actions', funct
         ->assertSee('Botol Pump')
         ->assertSee('Gunakan Preset Kemasan 1')
         ->assertSee('Gunakan Preset Kemasan 2')
-        ->assertSee('Render 3D & Analisis Visual')
+        ->assertSee('Simpan Model Produk')
         ->assertSee('Reset Data Demo')
         ->assertSee('download-png-btn')
         ->assertSee('download-jpg-btn')

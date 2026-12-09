@@ -40,7 +40,7 @@
     <div id="history-empty-state" class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-blue-200 bg-blue-50/30 px-4 py-7 text-center dark:border-blue-900/60 dark:bg-[#091224]">
         <i data-lucide="package" class="h-6 w-6 text-blue-400 dark:text-blue-600" aria-hidden="true"></i>
         <p class="text-xs font-medium text-slate-600 dark:text-slate-400">
-            Belum ada riwayat pengujian tersimpan. Jalankan "Render 3D &amp; Analisis Visual" untuk menyimpan hasil pertama Anda.
+            Belum ada riwayat pengujian tersimpan. Tekan &ldquo;Simpan Model Produk&rdquo; untuk menyimpan hasil pertama Anda.
         </p>
     </div>
 

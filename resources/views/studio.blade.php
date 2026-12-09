@@ -1,4 +1,4 @@
-<x-layouts.app title="Ruang Produk — Studio Kemasan 3D & Analisis Visual">
+<x-layouts.app title="Ruang Produk — Studio Kemasan 3D & Kustomisasi Produk">
     <div class="min-h-screen flex flex-col">
         <x-studio.header />
 

@@ -1022,7 +1022,7 @@ export class RuangProdukStudio {
         setSafeText(
             this.els.viewportStatusSubtitle,
             mode === 'live'
-                ? 'Pratinjau real-time konfigurasi — klik "Render 3D & Analisis Visual" untuk menyimpan ke Pratinjau Resmi'
+                ? 'Pratinjau real-time konfigurasi — klik "Simpan Model Produk" untuk menyimpan ke Pratinjau Resmi'
                 : 'Pratinjau Resmi tersimpan di Riwayat Pengujian Lokal — seret untuk rotasi 360 derajat',
         );
 

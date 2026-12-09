@@ -191,7 +191,7 @@
                 class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/25 transition hover:from-blue-700 hover:to-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-[0.99] dark:from-blue-500 dark:to-sky-500 dark:hover:from-blue-600 dark:hover:to-sky-600 dark:focus-visible:ring-offset-[#0d182e]"
             >
                 <i data-lucide="sparkles" class="h-4 w-4" aria-hidden="true"></i>
-                <span>Render 3D &amp; Analisis Visual</span>
+                <span>Simpan Model Produk</span>
             </button>
         </div>
 
