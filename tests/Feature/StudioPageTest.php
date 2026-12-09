@@ -69,9 +69,17 @@ it('sends strict anti-crawling and security headers on the studio response', fun
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'DENY')
         ->assertHeader('Referrer-Policy', 'no-referrer')
+        ->assertHeader('X-Permitted-Cross-Domain-Policies', 'none')
         ->assertSee('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">', false);
 
-    expect($response->headers->get('Content-Security-Policy'))
+    $csp = (string) $response->headers->get('Content-Security-Policy');
+    expect($csp)
         ->toContain("object-src 'none'")
-        ->toContain("frame-ancestors 'none'");
+        ->toContain("frame-ancestors 'none'")
+        ->toContain("script-src 'self' 'nonce-")
+        ->not->toContain("script-src 'self' 'unsafe-inline'");
+
+    preg_match("/'nonce-([^']+)'/", $csp, $matches);
+    expect($matches[1] ?? null)->not->toBeEmpty();
+    $response->assertSee('nonce="'.$matches[1].'"', false);
 });

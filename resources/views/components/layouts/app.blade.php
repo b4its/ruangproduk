@@ -15,7 +15,7 @@
         <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
         <meta name="theme-color" content="#0052FF">
 
-        <script>
+        <script @if(\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
             (function () {
                 try {
                     const saved = window.localStorage.getItem('ruang_produk_theme');
