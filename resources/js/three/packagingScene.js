@@ -113,7 +113,7 @@ export class PackagingStudioScene {
             return;
         }
 
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
         this.renderer.setSize(width, height);
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -169,8 +169,33 @@ export class PackagingStudioScene {
         this.setLightingMode(this.lightingMode);
         this.showPlaceholder();
 
-        this.resizeObserver = new ResizeObserver(() => this.handleResize());
+        this.resizeRafId = null;
+        this.resizeObserver = new ResizeObserver(() => {
+            if (this.resizeRafId) {
+                return;
+            }
+            this.resizeRafId = window.requestAnimationFrame(() => {
+                this.resizeRafId = null;
+                this.handleResize();
+            });
+        });
         this.resizeObserver.observe(this.container);
+
+        this.isInViewport = true;
+        this.intersectionObserver =
+            typeof IntersectionObserver !== 'undefined'
+                ? new IntersectionObserver(
+                      (entries) => {
+                          this.isInViewport = entries[0]?.isIntersecting ?? true;
+                          this.syncLoopState();
+                      },
+                      { threshold: 0.05 },
+                  )
+                : null;
+        this.intersectionObserver?.observe(this.container);
+
+        this.onVisibilityChange = () => this.syncLoopState();
+        document.addEventListener('visibilitychange', this.onVisibilityChange);
 
         this.rafId = null;
         this.animate();
@@ -382,8 +407,22 @@ export class PackagingStudioScene {
         this.renderer.setSize(width, height);
     }
 
-    animate() {
+    syncLoopState() {
         if (this.disposed || !this.webglSupported) {
+            return;
+        }
+        const shouldRun = !document.hidden && this.isInViewport;
+        if (shouldRun && !this.rafId) {
+            this.animate();
+        } else if (!shouldRun && this.rafId) {
+            window.cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+        }
+    }
+
+    animate() {
+        if (this.disposed || !this.webglSupported || document.hidden || !this.isInViewport) {
+            this.rafId = null;
             return;
         }
         this.rafId = window.requestAnimationFrame(() => this.animate());
@@ -396,8 +435,17 @@ export class PackagingStudioScene {
         if (this.rafId) {
             window.cancelAnimationFrame(this.rafId);
         }
+        if (this.resizeRafId) {
+            window.cancelAnimationFrame(this.resizeRafId);
+        }
         if (this.resizeObserver) {
             this.resizeObserver.disconnect();
+        }
+        if (this.intersectionObserver) {
+            this.intersectionObserver.disconnect();
+        }
+        if (this.onVisibilityChange) {
+            document.removeEventListener('visibilitychange', this.onVisibilityChange);
         }
         if (this.activeMeshGroup) {
             disposeObject3D(this.activeMeshGroup);
