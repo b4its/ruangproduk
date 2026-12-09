@@ -3,7 +3,7 @@
     'backgroundTemplates' => [],
 ])
 
-<section class="overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-sm shadow-blue-950/5 transition-colors duration-200 dark:border-blue-900/60 dark:bg-[#0d182e]">
+<section class="futuristic-card overflow-hidden rounded-2xl border border-blue-200/80 transition-colors duration-200 dark:border-sky-500/25">
     <div class="flex flex-col gap-3 border-b border-blue-100 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5 sm:py-3.5 dark:border-blue-900/60">
         <div class="flex min-w-0 items-center gap-2.5">
             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white dark:bg-blue-500">
@@ -85,6 +85,12 @@
 
     <div id="viewport-stage" class="studio-viewport-grid relative h-[300px] w-full transition-colors duration-200 sm:h-[380px] lg:h-[430px]">
         <div id="three-viewport" class="h-full w-full cursor-grab active:cursor-grabbing"></div>
+
+        {{-- Futuristic HUD corner brackets --}}
+        <span class="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 rounded-tl border-t-2 border-l-2 border-blue-500/45 dark:border-sky-400/50" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute top-2.5 right-2.5 h-3.5 w-3.5 rounded-tr border-t-2 border-r-2 border-blue-500/45 dark:border-sky-400/50" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute bottom-2.5 left-2.5 h-3.5 w-3.5 rounded-bl border-b-2 border-l-2 border-blue-500/45 dark:border-sky-400/50" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute right-2.5 bottom-2.5 h-3.5 w-3.5 rounded-br border-r-2 border-b-2 border-blue-500/45 dark:border-sky-400/50" aria-hidden="true"></span>
 
         <div id="webgl-fallback-banner" class="hidden absolute inset-0 flex-col items-center justify-center gap-2 bg-blue-50/90 p-6 text-center dark:bg-[#091224]/90">
             <i data-lucide="alert-circle" class="h-7 w-7 text-blue-600 dark:text-sky-400" aria-hidden="true"></i>

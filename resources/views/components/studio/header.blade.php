@@ -1,7 +1,7 @@
-<header class="sticky top-0 z-30 border-b border-blue-200/80 bg-white/90 backdrop-blur-md transition-colors duration-200 dark:border-blue-900/60 dark:bg-[#091224]/90">
+<header class="sticky top-0 z-30 border-b border-blue-200/80 bg-white/80 backdrop-blur-xl transition-colors duration-200 dark:border-sky-500/20 dark:bg-[#060d1c]/85">
     <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-2.5 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-8">
         <div class="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-md shadow-blue-600/25 sm:h-11 sm:w-11 dark:from-blue-500 dark:to-sky-400">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 text-white shadow-lg shadow-blue-600/30 ring-1 ring-white/30 sm:h-11 sm:w-11 dark:from-blue-500 dark:to-cyan-400 dark:shadow-sky-500/25">
                 <i data-lucide="box" class="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true"></i>
             </div>
             <div class="min-w-0">

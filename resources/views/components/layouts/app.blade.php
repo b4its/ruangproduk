@@ -27,7 +27,7 @@
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-[#f3f7fe] text-slate-900 antialiased transition-colors duration-200 dark:bg-[#060d1a] dark:text-slate-100">
+    <body class="futuristic-shell min-h-screen overflow-x-clip text-slate-900 antialiased transition-colors duration-200 dark:text-slate-100">
         {{ $slot }}
     </body>
 </html>

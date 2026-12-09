@@ -103,3 +103,36 @@ input[type='range'].rp-range {
 .dark input[type='range'].rp-range {
     accent-color: #38bdf8;
 }
+
+.futuristic-shell {
+    background-color: #eef4ff;
+    background-image:
+        radial-gradient(at 12% 8%, rgba(37, 99, 235, 0.14) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(14, 165, 233, 0.14) 0px, transparent 46%),
+        radial-gradient(at 50% 95%, rgba(59, 130, 246, 0.1) 0px, transparent 52%);
+}
+
+.dark .futuristic-shell {
+    background-color: #040914;
+    background-image:
+        radial-gradient(at 14% 10%, rgba(37, 99, 235, 0.24) 0px, transparent 48%),
+        radial-gradient(at 86% 14%, rgba(56, 189, 248, 0.18) 0px, transparent 46%),
+        radial-gradient(at 50% 92%, rgba(29, 78, 216, 0.18) 0px, transparent 54%);
+}
+
+.futuristic-card {
+    background-color: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px);
+    box-shadow:
+        0 10px 30px -14px rgba(30, 64, 175, 0.16),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .futuristic-card {
+    background-color: rgba(11, 21, 43, 0.84);
+    backdrop-filter: blur(16px);
+    box-shadow:
+        0 14px 36px -14px rgba(2, 6, 23, 0.85),
+        0 0 28px -12px rgba(56, 189, 248, 0.2),
+        inset 0 1px 0 0 rgba(56, 189, 248, 0.16);
+}

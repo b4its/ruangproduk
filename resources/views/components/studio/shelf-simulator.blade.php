@@ -1,4 +1,4 @@
-<section class="rounded-2xl border border-blue-200/80 bg-white p-5 shadow-sm shadow-blue-950/5 transition-colors duration-200 dark:border-blue-900/60 dark:bg-[#0d182e]">
+<section class="futuristic-card rounded-2xl border border-blue-200/80 p-4 transition-colors duration-200 sm:p-5 dark:border-sky-500/25">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 pb-4 dark:border-blue-900/60">
         <div class="flex items-center gap-2.5">
             <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-sky-400">
