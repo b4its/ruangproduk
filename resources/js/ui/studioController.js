@@ -28,7 +28,10 @@ import {
     createIcons,
 } from 'lucide';
 import {
+    IMAGE_DIMENSION_ERROR,
     INVALID_FILE_ERROR,
+    MAX_IMAGE_DIMENSION,
+    MAX_IMAGE_PIXELS,
     MISSING_IMAGE_ERROR,
     formatFileSize,
     validateImageFile,
@@ -140,12 +143,15 @@ function loadImageElement(src) {
     });
 }
 
-function imageToCanvas(img) {
+function imageToCanvas(img, maxDim = 1536) {
+    const srcW = img.naturalWidth || img.width;
+    const srcH = img.naturalHeight || img.height;
+    const scale = Math.min(1, maxDim / Math.max(1, srcW, srcH));
     const canvas = document.createElement('canvas');
-    canvas.width = img.naturalWidth || img.width;
-    canvas.height = img.naturalHeight || img.height;
+    canvas.width = Math.max(1, Math.round(srcW * scale));
+    canvas.height = Math.max(1, Math.round(srcH * scale));
     const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     return canvas;
 }
 
@@ -763,24 +769,39 @@ export class RuangProdukStudio {
             }
 
             try {
-                const dataUrl = await readFileAsDataUrl(file);
-                const img = await loadImageElement(dataUrl);
-                const canvas = imageToCanvas(img);
+                const rawDataUrl = await readFileAsDataUrl(file);
+                const img = await loadImageElement(rawDataUrl);
+
+                if (
+                    img.naturalWidth > MAX_IMAGE_DIMENSION ||
+                    img.naturalHeight > MAX_IMAGE_DIMENSION ||
+                    img.naturalWidth * img.naturalHeight > MAX_IMAGE_PIXELS
+                ) {
+                    this.state.pendingFileError = IMAGE_DIMENSION_ERROR;
+                    this.state.activeSource = null;
+                    this.hideSelectedSourceCard();
+                    this.showFileUploadError(IMAGE_DIMENSION_ERROR);
+                    return;
+                }
+
+                // Re-encode through canvas to strip EXIF/ICC/XMP metadata and trailing payloads
+                const canvas = imageToCanvas(img, 1536);
+                const cleanDataUrl = canvas.toDataURL('image/png');
 
                 this.state.pendingFileError = null;
                 this.state.activeSource = {
                     type: 'upload',
-                    label: file.name,
-                    dataUrl,
+                    label: check.safeName,
+                    dataUrl: cleanDataUrl,
                     canvas,
                     metaText: `${check.detectedMime.replace('image/', '').toUpperCase()} • ${formatFileSize(file.size)} • ${img.naturalWidth}x${img.naturalHeight}px`,
                 };
                 this.hideFileUploadError();
                 this.syncPartColorsFromSourceCanvas(canvas);
                 this.showSelectedSourceCard({
-                    name: file.name,
+                    name: check.safeName,
                     meta: this.state.activeSource.metaText,
-                    dataUrl,
+                    dataUrl: cleanDataUrl,
                 });
                 this.state.previewMode = 'live';
                 this.renderLiveDraftPreview();
