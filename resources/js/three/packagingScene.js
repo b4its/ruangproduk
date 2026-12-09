@@ -8,6 +8,7 @@ import {
     createStandingPouchMesh,
     disposeObject3D,
     extractEdgeAccentColor,
+    normalizeHexColor,
 } from './packagingMeshes.js';
 
 const LIGHTING_PRESETS = {
@@ -88,6 +89,7 @@ export class PackagingStudioScene {
         this.isDark = isDark;
         this.autoRotate = true;
         this.lightingMode = 'studio';
+        this.baseColorHex = null; // null => auto-match uploaded/preset image
         this.currentModelState = null; // null => placeholder
         this.disposed = false;
         this.webglSupported = true;
@@ -184,7 +186,7 @@ export class PackagingStudioScene {
             return;
         }
         this.currentModelState = null;
-        this.replaceActiveMesh(createPlaceholderPackagingMesh(this.isDark));
+        this.replaceActiveMesh(createPlaceholderPackagingMesh(this.isDark, this.baseColorHex));
         this.controls.autoRotate = this.autoRotate;
         this.controls.autoRotateSpeed = 0.85;
     }
@@ -198,7 +200,8 @@ export class PackagingStudioScene {
      *   sourceCanvas: HTMLCanvasElement,
      *   heatmapCanvas?: HTMLCanvasElement | null,
      *   showHeatmapOn3D?: boolean,
-     *   heatmapOpacity?: number
+     *   heatmapOpacity?: number,
+     *   baseColor?: string | null
      * }} params
      */
     renderPackaging({
@@ -207,9 +210,14 @@ export class PackagingStudioScene {
         heatmapCanvas = null,
         showHeatmapOn3D = false,
         heatmapOpacity = 0.65,
+        baseColor = undefined,
     }) {
         if (!this.webglSupported || !sourceCanvas) {
             return;
+        }
+
+        if (baseColor !== undefined) {
+            this.baseColorHex = baseColor ? normalizeHexColor(baseColor) : null;
         }
 
         this.currentModelState = {
@@ -218,13 +226,16 @@ export class PackagingStudioScene {
             heatmapCanvas,
             showHeatmapOn3D,
             heatmapOpacity,
+            baseColor: this.baseColorHex,
         };
 
         const texture = buildPackagingTexture(sourceCanvas, heatmapCanvas, {
             showHeatmap: showHeatmapOn3D,
             heatmapOpacity,
         });
-        const accentColor = extractEdgeAccentColor(sourceCanvas);
+        const accentColor = this.baseColorHex
+            ? new THREE.Color(this.baseColorHex)
+            : extractEdgeAccentColor(sourceCanvas);
 
         let nextGroup;
         if (shape === 'bottle') {
@@ -254,6 +265,26 @@ export class PackagingStudioScene {
             showHeatmapOn3D,
             heatmapOpacity,
         });
+    }
+
+    /**
+     * Update 3D base color (null = automatically follow uploaded/preset image color).
+     *
+     * @param {string | null} hexOrNull
+     */
+    setBaseColor(hexOrNull) {
+        this.baseColorHex = hexOrNull ? normalizeHexColor(hexOrNull) : null;
+        if (!this.webglSupported) {
+            return;
+        }
+        if (this.currentModelState) {
+            this.renderPackaging({
+                ...this.currentModelState,
+                baseColor: this.baseColorHex,
+            });
+        } else {
+            this.showPlaceholder();
+        }
     }
 
     replaceActiveMesh(nextGroup) {

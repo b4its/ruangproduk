@@ -1,5 +1,21 @@
 import * as THREE from 'three';
 
+const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * Normalize a CSS hex color string to lowercase #rrggbb.
+ *
+ * @param {unknown} value
+ * @param {string} fallback
+ * @returns {string}
+ */
+export function normalizeHexColor(value, fallback = '#2563eb') {
+    if (typeof value === 'string' && HEX_COLOR_PATTERN.test(value.trim())) {
+        return value.trim().toLowerCase();
+    }
+    return fallback;
+}
+
 /**
  * Sample average perimeter color from a packaging design canvas so side panels,
  * caps, and bottle bodies harmonize naturally with the uploaded 2D label.
@@ -45,6 +61,16 @@ export function extractEdgeAccentColor(canvas) {
     }
 
     return new THREE.Color('#1d4ed8');
+}
+
+/**
+ * Extract the dominant perimeter color of a 2D packaging canvas as #rrggbb hex.
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @returns {string}
+ */
+export function extractEdgeAccentHex(canvas) {
+    return `#${extractEdgeAccentColor(canvas).getHexString()}`;
 }
 
 /**
@@ -119,10 +145,12 @@ function buildCartonSideTexture(baseColor) {
  * Create default placeholder 3D blueprint box shown when Guest Mode first loads.
  *
  * @param {boolean} isDark
+ * @param {string | null} baseColorHex
  * @returns {THREE.Group}
  */
-export function createPlaceholderPackagingMesh(isDark = false) {
+export function createPlaceholderPackagingMesh(isDark = false, baseColorHex = null) {
     const group = new THREE.Group();
+    const resolvedAccent = baseColorHex ? normalizeHexColor(baseColorHex) : null;
 
     const canvas = document.createElement('canvas');
     canvas.width = 512;
@@ -184,7 +212,7 @@ export function createPlaceholderPackagingMesh(isDark = false) {
 
     const geo = new THREE.BoxGeometry(1.56, 2.08, 0.88);
     const sideMat = new THREE.MeshStandardMaterial({
-        color: isDark ? '#1e3a8a' : '#dbeafe',
+        color: resolvedAccent || (isDark ? '#1e3a8a' : '#dbeafe'),
         roughness: 0.45,
         metalness: 0.08,
     });
@@ -301,7 +329,7 @@ export function createBottlePackagingMesh(artworkTexture, accentColor) {
     ];
 
     const bodyGeo = new THREE.LatheGeometry(points, 64);
-    const tintedGlass = accentColor.clone().lerp(new THREE.Color('#0f172a'), 0.35);
+    const tintedGlass = accentColor.clone().lerp(new THREE.Color('#0f172a'), 0.08);
     const bodyMat = new THREE.MeshPhysicalMaterial({
         color: tintedGlass,
         roughness: 0.16,
@@ -478,7 +506,7 @@ export function createStandingPouchMesh(artworkTexture, accentColor) {
     });
 
     const sealMat = new THREE.MeshStandardMaterial({
-        color: accentColor.clone().lerp(new THREE.Color('#0f172a'), 0.2),
+        color: accentColor.clone().lerp(new THREE.Color('#0f172a'), 0.08),
         roughness: 0.42,
         metalness: 0.15,
     });
