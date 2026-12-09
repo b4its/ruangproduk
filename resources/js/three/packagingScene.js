@@ -312,6 +312,24 @@ export class PackagingStudioScene {
         }
     }
 
+    /**
+     * Toggle pure transparent mode (hides studio turntable ring while keeping WebGL alpha clear).
+     *
+     * @param {boolean} isTransparent
+     */
+    setTransparentBackdrop(isTransparent) {
+        if (!this.webglSupported) {
+            return;
+        }
+        this.renderer?.setClearColor(0x000000, 0);
+        if (this.turntableRing) {
+            this.turntableRing.visible = !isTransparent;
+        }
+        if (this.shadowPlane) {
+            this.shadowPlane.material.opacity = isTransparent ? 0.45 : 1;
+        }
+    }
+
     setLightingMode(mode) {
         if (!LIGHTING_PRESETS[mode] || !this.webglSupported) {
             return;
