@@ -188,7 +188,10 @@ export class RuangProdukStudio {
             webglFallbackBanner: document.getElementById('webgl-fallback-banner'),
             viewportProductTitle: document.getElementById('viewport-product-title'),
             viewportShapeBadge: document.getElementById('viewport-shape-badge'),
+            viewportPreviewBadge: document.getElementById('viewport-preview-badge'),
             viewportStatusSubtitle: document.getElementById('viewport-status-subtitle'),
+            previewModeLiveBtn: document.getElementById('preview-mode-live-btn'),
+            previewModeOfficialBtn: document.getElementById('preview-mode-official-btn'),
             viewportLightingPill: document.getElementById('viewport-lighting-pill'),
             toggleAutorotateBtn: document.getElementById('toggle-autorotate-btn'),
             resetCameraBtn: document.getElementById('reset-camera-btn'),
@@ -220,6 +223,8 @@ export class RuangProdukStudio {
             pendingFileError: null,
             pendingFileValidation: Promise.resolve(),
             lastRendered: null,
+            officialRendered: null,
+            previewMode: 'live',
             baseColorMode: 'auto',
             partColors: derivePartColorsFromHex('#2563eb'),
             finish: 'satin',
@@ -268,7 +273,9 @@ export class RuangProdukStudio {
         this.syncCustomizationUi();
         this.applyViewportBackground();
         this.renderShelf(null);
-        this.renderHistoryList(loadHistory());
+        const initialHistory = loadHistory();
+        this.renderHistoryList(initialHistory);
+        this.syncPreviewModeUi();
         this.updateProductNameCounter();
     }
 
@@ -278,15 +285,46 @@ export class RuangProdukStudio {
             if (this.els.productNameInput.value.trim().length > 0) {
                 this.hideProductNameError();
             }
+            if (this.state.previewMode === 'live' && this.state.activeSource) {
+                this.renderLiveDraftPreview();
+            }
         });
 
         document.querySelectorAll('input[name="packaging_shape"]').forEach((radio) => {
             radio.addEventListener('change', () => {
-                if (this.state.lastRendered) {
+                if (this.state.previewMode === 'live' && this.state.activeSource) {
+                    this.renderLiveDraftPreview();
+                } else if (this.state.lastRendered) {
                     this.state.lastRendered.shape = this.getSelectedShape();
-                    this.applyRenderedVisuals(this.state.lastRendered);
+                    this.applyRenderedVisuals(this.state.lastRendered, this.state.previewMode);
                 }
             });
+        });
+
+        this.els.previewModeLiveBtn?.addEventListener('click', () => {
+            this.state.previewMode = 'live';
+            if (this.state.activeSource) {
+                this.renderLiveDraftPreview();
+            } else {
+                this.scene?.showPlaceholder();
+                setSafeText(this.els.viewportProductTitle, 'Pratinjau Placeholder 3D');
+                setSafeText(this.els.viewportShapeBadge, 'Mode Placeholder');
+                this.renderShelf(null);
+                this.syncPreviewModeUi();
+            }
+        });
+
+        this.els.previewModeOfficialBtn?.addEventListener('click', () => {
+            if (this.state.officialRendered) {
+                this.state.previewMode = 'official';
+                this.state.lastRendered = this.state.officialRendered;
+                this.applyRenderedVisuals(this.state.officialRendered, 'official');
+                return;
+            }
+            const latest = loadHistory()[0];
+            if (latest) {
+                this.restoreHistoryEntry(latest);
+            }
         });
 
         this.els.preset1Btn?.addEventListener('click', () => this.selectPreset('preset-1'));
@@ -707,6 +745,8 @@ export class RuangProdukStudio {
             meta: this.state.activeSource.metaText,
             dataUrl: preset.dataUrl,
         });
+        this.state.previewMode = 'live';
+        this.renderLiveDraftPreview();
     }
 
     handleUploadedFile(file) {
@@ -742,6 +782,8 @@ export class RuangProdukStudio {
                     meta: this.state.activeSource.metaText,
                     dataUrl,
                 });
+                this.state.previewMode = 'live';
+                this.renderLiveDraftPreview();
             } catch {
                 this.state.pendingFileError = INVALID_FILE_ERROR;
                 this.state.activeSource = null;
@@ -784,8 +826,10 @@ export class RuangProdukStudio {
             sourceCanvas: this.state.activeSource.canvas,
         };
 
+        this.state.previewMode = 'official';
+        this.state.officialRendered = renderedPayload;
         this.state.lastRendered = renderedPayload;
-        this.applyRenderedVisuals(renderedPayload);
+        this.applyRenderedVisuals(renderedPayload, 'official');
 
         const thumbnailDataUrl = createThumbnailDataUrl(renderedPayload.sourceCanvas);
         const updatedHistory = saveHistoryEntry({
@@ -801,10 +845,69 @@ export class RuangProdukStudio {
             timestamp: new Date().toISOString(),
         });
         this.renderHistoryList(updatedHistory);
+        this.syncPreviewModeUi();
         this.hideHistoryFeedback();
     }
 
-    applyRenderedVisuals(rendered) {
+    renderLiveDraftPreview() {
+        if (!this.state.activeSource || this.state.pendingFileError) {
+            return;
+        }
+        const nameCheck = validateProductName(this.els.productNameInput?.value ?? '');
+        const draftPayload = {
+            productName: nameCheck.valid ? nameCheck.sanitized : 'Draf Konfigurasi',
+            shape: this.getSelectedShape(),
+            sourceType: this.state.activeSource.type,
+            sourceDataUrl: this.state.activeSource.dataUrl,
+            sourceCanvas: this.state.activeSource.canvas,
+        };
+        this.state.lastRendered = draftPayload;
+        this.applyRenderedVisuals(draftPayload, 'live');
+    }
+
+    syncPreviewModeUi() {
+        const isLive = this.state.previewMode === 'live';
+        const hasOfficial = Boolean(this.state.officialRendered) || loadHistory().length > 0;
+
+        if (this.els.previewModeOfficialBtn) {
+            this.els.previewModeOfficialBtn.disabled = !hasOfficial;
+        }
+
+        const setTabStyle = (btn, active) => {
+            if (!btn) {
+                return;
+            }
+            btn.setAttribute('aria-pressed', String(active));
+            btn.classList.toggle('border-blue-600', active);
+            btn.classList.toggle('bg-blue-600', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('shadow-2xs', active);
+            btn.classList.toggle('dark:border-sky-400', active);
+            btn.classList.toggle('dark:bg-sky-500', active);
+            btn.classList.toggle('dark:text-slate-950', active);
+            btn.classList.toggle('border-blue-200', !active);
+            btn.classList.toggle('bg-white', !active);
+            btn.classList.toggle('text-slate-700', !active);
+            btn.classList.toggle('dark:border-blue-900', !active);
+            btn.classList.toggle('dark:bg-[#0d182e]', !active);
+            btn.classList.toggle('dark:text-slate-200', !active);
+        };
+
+        setTabStyle(this.els.previewModeLiveBtn, isLive);
+        setTabStyle(this.els.previewModeOfficialBtn, !isLive);
+
+        if (this.els.viewportPreviewBadge) {
+            if (!this.state.lastRendered) {
+                setSafeText(this.els.viewportPreviewBadge, 'Menunggu Desain');
+            } else if (isLive) {
+                setSafeText(this.els.viewportPreviewBadge, 'Pratinjau Konfigurasi (Real-Time)');
+            } else {
+                setSafeText(this.els.viewportPreviewBadge, 'Pratinjau Resmi (Riwayat)');
+            }
+        }
+    }
+
+    applyRenderedVisuals(rendered, mode = this.state.previewMode) {
         const { productName, shape, sourceDataUrl, sourceCanvas } = rendered;
 
         this.scene?.renderPackaging({
@@ -818,8 +921,12 @@ export class RuangProdukStudio {
         setSafeText(this.els.viewportShapeBadge, PACKAGING_SHAPE_LABELS[shape] || 'Kotak Kemasan');
         setSafeText(
             this.els.viewportStatusSubtitle,
-            'Model 3D aktif — seret untuk rotasi 360 derajat atau ubah warna per bagian di bawah',
+            mode === 'live'
+                ? 'Pratinjau real-time konfigurasi — klik "Render 3D & Analisis Visual" untuk menyimpan ke Pratinjau Resmi'
+                : 'Pratinjau Resmi tersimpan di Riwayat Pengujian Lokal — seret untuk rotasi 360 derajat',
         );
+
+        this.syncPreviewModeUi();
 
         this.renderShelf({
             productName,
@@ -1112,9 +1219,11 @@ export class RuangProdukStudio {
             sourceDataUrl: dataUrl,
             sourceCanvas,
         };
+        this.state.previewMode = 'official';
+        this.state.officialRendered = restored;
         this.state.lastRendered = restored;
-        this.applyRenderedVisuals(restored);
-        this.showHistoryFeedback(`Simulasi "${entry.productName}" berhasil dimuat ulang ke kanvas 3D.`);
+        this.applyRenderedVisuals(restored, 'official');
+        this.showHistoryFeedback(`Pratinjau resmi "${entry.productName}" berhasil dimuat dari riwayat.`);
     }
 
     showHistoryFeedback(message) {
@@ -1141,6 +1250,8 @@ export class RuangProdukStudio {
         this.state.activeSource = null;
         this.state.pendingFileError = null;
         this.state.lastRendered = null;
+        this.state.officialRendered = null;
+        this.state.previewMode = 'live';
         this.state.baseColorMode = 'auto';
         this.state.partColors = derivePartColorsFromHex('#2563eb');
         this.state.finish = 'satin';
@@ -1174,6 +1285,7 @@ export class RuangProdukStudio {
         );
 
         this.renderShelf(null);
+        this.syncPreviewModeUi();
         this.showHistoryFeedback('Data demo dan riwayat lokal berhasil dibersihkan.');
     }
 }
