@@ -98,15 +98,24 @@
 
                         <div class="grid grid-cols-3 gap-3 pt-2 sm:max-w-lg">
                             <div class="futuristic-card rp-card-interactive rounded-2xl border border-blue-200/80 p-3.5 dark:border-sky-500/25">
-                                <p class="text-lg font-extrabold text-[#0052FF] sm:text-xl dark:text-[#00C2FF]">6 Model</p>
+                                <div class="mb-1 flex items-center justify-between">
+                                    <p class="text-lg font-extrabold text-[#0052FF] sm:text-xl dark:text-[#00C2FF]">6 Model</p>
+                                    <i data-lucide="layers" class="h-4 w-4 text-[#0052FF]/70 dark:text-[#00C2FF]/80" aria-hidden="true"></i>
+                                </div>
                                 <p class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Bentuk Kemasan 3D</p>
                             </div>
                             <div class="futuristic-card rp-card-interactive rounded-2xl border border-blue-200/80 p-3.5 dark:border-sky-500/25">
-                                <p class="text-lg font-extrabold text-[#0052FF] sm:text-xl dark:text-[#00C2FF]">Real-Time</p>
+                                <div class="mb-1 flex items-center justify-between">
+                                    <p class="text-lg font-extrabold text-[#0052FF] sm:text-xl dark:text-[#00C2FF]">Real-Time</p>
+                                    <i data-lucide="sliders-horizontal" class="h-4 w-4 text-[#0052FF]/70 dark:text-[#00C2FF]/80" aria-hidden="true"></i>
+                                </div>
                                 <p class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Ubah Warna &amp; Bahan</p>
                             </div>
                             <div class="futuristic-card rp-card-interactive rounded-2xl border border-blue-200/80 p-3.5 dark:border-sky-500/25">
-                                <p class="text-lg font-extrabold text-[#0052FF] sm:text-xl dark:text-[#00C2FF]">PNG / JPG</p>
+                                <div class="mb-1 flex items-center justify-between">
+                                    <p class="text-lg font-extrabold text-[#0052FF] sm:text-xl dark:text-[#00C2FF]">PNG / JPG</p>
+                                    <i data-lucide="download" class="h-4 w-4 text-[#0052FF]/70 dark:text-[#00C2FF]/80" aria-hidden="true"></i>
+                                </div>
                                 <p class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Unduh Gambar 3D</p>
                             </div>
                         </div>
@@ -150,9 +159,10 @@
                                 </div>
 
                                 <div class="relative mx-auto my-2 flex h-32 items-center justify-center sm:h-36">
-                                    {{-- Pedestal glow ring --}}
+                                    {{-- Pedestal glow ring & subtle orbit --}}
                                     <div class="pointer-events-none absolute bottom-2 h-8 w-44 rounded-full bg-gradient-to-r from-[#0052FF]/25 via-[#00C2FF]/35 to-[#0052FF]/25 blur-md" aria-hidden="true"></div>
                                     <div class="pointer-events-none absolute bottom-3 h-5 w-40 rounded-full border border-[#0052FF]/25 dark:border-[#00C2FF]/35" aria-hidden="true"></div>
+                                    <div class="rp-orbit-spin pointer-events-none absolute h-28 w-28 rounded-full border border-dashed border-[#0052FF]/20 dark:border-[#00C2FF]/25" aria-hidden="true"></div>
 
                                     {{-- Crisp 3D Packaging Trio Illustration --}}
                                     <svg viewBox="0 0 260 128" class="rp-float relative z-10 h-28 w-auto drop-shadow-md sm:h-32" fill="none" aria-hidden="true">
@@ -263,37 +273,65 @@
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
-                    <div class="futuristic-card rp-card-interactive relative overflow-hidden rounded-2xl border border-blue-200/80 p-5 sm:p-6 dark:border-sky-500/25">
+                    <div class="futuristic-card rp-card-interactive relative flex flex-col justify-between overflow-hidden rounded-2xl border border-blue-200/80 p-5 sm:p-6 dark:border-sky-500/25">
                         <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0052FF] to-[#00C2FF]" aria-hidden="true"></div>
-                        <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#0052FF] to-[#0095FF] text-white shadow-sm shadow-blue-600/25">
-                            <i data-lucide="rotate-cw" class="h-5 w-5" aria-hidden="true"></i>
+                        <div>
+                            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#0052FF] to-[#0095FF] text-white shadow-sm shadow-blue-600/25">
+                                <i data-lucide="rotate-cw" class="h-5 w-5" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-[#0B132B] dark:text-white">Putar &amp; Cek dari Semua Sisi</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                                Putar kemasan 360 derajat dan perbesar gambar untuk memastikan tulisan merek, logo, dan ukuran label pas sebelum masuk percetakan.
+                            </p>
                         </div>
-                        <h3 class="text-base font-bold text-[#0B132B] dark:text-white">Putar &amp; Cek dari Semua Sisi</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                            Putar kemasan 360 derajat dan perbesar gambar untuk memastikan tulisan merek, logo, dan ukuran label pas sebelum masuk percetakan.
-                        </p>
+                        <div class="rp-bento-preview mt-5 flex flex-wrap items-center justify-between gap-1.5 rounded-xl p-2.5 text-[11px] font-semibold">
+                            <span class="rounded-lg bg-[#0052FF] px-2 py-0.5 text-white">360° Orbit</span>
+                            <span class="rounded-lg bg-white/90 px-2 py-0.5 text-slate-700 dark:bg-[#0B132B] dark:text-slate-300">Depan</span>
+                            <span class="rounded-lg bg-white/90 px-2 py-0.5 text-slate-700 dark:bg-[#0B132B] dark:text-slate-300">Samping</span>
+                            <span class="rounded-lg bg-white/90 px-2 py-0.5 text-slate-700 dark:bg-[#0B132B] dark:text-slate-300">Zoom</span>
+                        </div>
                     </div>
 
-                    <div class="futuristic-card rp-card-interactive relative overflow-hidden rounded-2xl border border-blue-200/80 p-5 sm:p-6 dark:border-sky-500/25">
+                    <div class="futuristic-card rp-card-interactive relative flex flex-col justify-between overflow-hidden rounded-2xl border border-blue-200/80 p-5 sm:p-6 dark:border-sky-500/25">
                         <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0075FF] to-[#00C2FF]" aria-hidden="true"></div>
-                        <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#0075FF] to-[#00C2FF] text-white shadow-sm shadow-sky-500/25">
-                            <i data-lucide="palette" class="h-5 w-5" aria-hidden="true"></i>
+                        <div>
+                            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#0075FF] to-[#00C2FF] text-white shadow-sm shadow-sky-500/25">
+                                <i data-lucide="palette" class="h-5 w-5" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-[#0B132B] dark:text-white">Atur Warna Bagian Kemasan</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                                Sesuaikan warna bodi, tutup botol, cincin leher, hingga bagian bawah secara detail, atau pilih efek bahan doff, satin, kilap, dan metalik.
+                            </p>
                         </div>
-                        <h3 class="text-base font-bold text-[#0B132B] dark:text-white">Atur Warna Bagian Kemasan</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                            Sesuaikan warna bodi, tutup botol, cincin leher, hingga bagian bawah secara detail, atau pilih efek bahan doff, satin, kilap, dan metalik.
-                        </p>
+                        <div class="rp-bento-preview mt-5 flex items-center justify-between gap-2 rounded-xl p-2.5">
+                            <div class="flex items-center -space-x-1.5" aria-hidden="true">
+                                <span class="h-5 w-5 rounded-full border-2 border-white bg-[#0052FF] dark:border-[#0B132B]"></span>
+                                <span class="h-5 w-5 rounded-full border-2 border-white bg-[#0B132B] dark:border-[#0B132B]"></span>
+                                <span class="h-5 w-5 rounded-full border-2 border-white bg-[#00C2FF] dark:border-[#0B132B]"></span>
+                                <span class="h-5 w-5 rounded-full border-2 border-white bg-amber-400 dark:border-[#0B132B]"></span>
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Doff • Satin • Kilap • Metalik</span>
+                        </div>
                     </div>
 
-                    <div class="futuristic-card rp-card-interactive relative overflow-hidden rounded-2xl border border-blue-200/80 p-5 sm:p-6 dark:border-sky-500/25">
+                    <div class="futuristic-card rp-card-interactive relative flex flex-col justify-between overflow-hidden rounded-2xl border border-blue-200/80 p-5 sm:p-6 dark:border-sky-500/25">
                         <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0052FF] to-[#00C2FF]" aria-hidden="true"></div>
-                        <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#0052FF] to-[#00C2FF] text-white shadow-sm shadow-blue-600/25">
-                            <i data-lucide="store" class="h-5 w-5" aria-hidden="true"></i>
+                        <div>
+                            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#0052FF] to-[#00C2FF] text-white shadow-sm shadow-blue-600/25">
+                                <i data-lucide="store" class="h-5 w-5" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-[#0B132B] dark:text-white">Simulasi Rak Toko &amp; Unduh Gambar</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                                Lihat perbandingan produk Anda di sebelah 5 produk lain di etalase rak toko, lalu unduh gambar 3D berlatar transparan atau berwarna untuk materi promosi.
+                            </p>
                         </div>
-                        <h3 class="text-base font-bold text-[#0B132B] dark:text-white">Simulasi Rak Toko &amp; Unduh Gambar</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                            Lihat perbandingan produk Anda di sebelah 5 produk lain di etalase rak toko, lalu unduh gambar 3D berlatar transparan atau berwarna untuk materi promosi.
-                        </p>
+                        <div class="rp-bento-preview mt-5 flex items-center justify-between gap-2 rounded-xl p-2.5 text-[11px] font-semibold">
+                            <span class="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300">
+                                <i data-lucide="layout-grid" class="h-3.5 w-3.5 text-[#0052FF] dark:text-[#00C2FF]" aria-hidden="true"></i>
+                                <span>5 Produk Pembanding</span>
+                            </span>
+                            <span class="rounded-lg bg-emerald-500/15 px-2 py-0.5 font-bold text-emerald-700 dark:text-emerald-300">PNG Transparan</span>
+                        </div>
                     </div>
                 </div>
             </section>
