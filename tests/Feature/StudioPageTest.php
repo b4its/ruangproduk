@@ -34,6 +34,9 @@ it('includes light and dark theme switch, saliency heatmap, shelf blur, and loca
         ->assertSee('Visual Saliency Heatmap')
         ->assertSee('Simulasi Etalase Rak Kompetitor')
         ->assertSee('Aktifkan Blur Pandangan')
+        ->assertSee('Warna Dasar Model 3D')
+        ->assertSee('Ikuti Gambar')
+        ->assertSee('base-color-picker')
         ->assertSee('shelfclash_3d_history');
 });
 

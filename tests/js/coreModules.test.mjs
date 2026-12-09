@@ -183,6 +183,8 @@ test('historyStore persists sanitized entries under shelfclash_3d_history and re
             shape: 'box',
             contrastScore: 86,
             sourceType: 'preset-1',
+            baseColorMode: 'custom',
+            baseColor: '#059669',
             thumbnailDataUrl: 'data:image/png;base64,AAAA',
         },
         storage,
@@ -193,6 +195,8 @@ test('historyStore persists sanitized entries under shelfclash_3d_history and re
     assert.equal(rawSaved[0].productName, 'Kopi Liberika Samarinda');
     assert.equal(rawSaved[0].shapeLabel, 'Kotak Kemasan');
     assert.equal(rawSaved[0].contrastScore, 86);
+    assert.equal(rawSaved[0].baseColorMode, 'custom');
+    assert.equal(rawSaved[0].baseColor, '#059669');
 
     // Rejects unsafe/malformed data injected into storage
     storage.setItem(
