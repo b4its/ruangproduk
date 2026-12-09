@@ -13,7 +13,10 @@
                 </div>
 
                 <div class="space-y-6 lg:col-span-8 xl:col-span-8">
-                    <x-studio.viewport-3d :lighting-modes="$lightingModes" />
+                    <x-studio.viewport-3d
+                        :lighting-modes="$lightingModes"
+                        :background-templates="$backgroundTemplates"
+                    />
 
                     <x-studio.analysis-panel />
 

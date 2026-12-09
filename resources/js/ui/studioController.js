@@ -60,6 +60,23 @@ const LIGHTING_LABELS = {
     boutique: 'Butik Hangat',
 };
 
+const BACKGROUND_LABELS = {
+    product: 'Sesuai Produk',
+    transparent: 'Transparan',
+    'studio-grid': 'Grid Studio',
+    'blue-gradient': 'Gradien Biru',
+    'boutique-warm': 'Podium Hangat',
+};
+
+function hexToRgbTuple(hex) {
+    const clean = normalizeHexColor(hex, '#2563eb').slice(1);
+    return [
+        parseInt(clean.slice(0, 2), 16),
+        parseInt(clean.slice(2, 4), 16),
+        parseInt(clean.slice(4, 6), 16),
+    ];
+}
+
 const LUCIDE_ICON_MAP = {
     AlertCircle,
     Box,
@@ -163,6 +180,8 @@ export class RuangProdukStudio {
             baseColorAutoBtn: document.getElementById('base-color-auto-btn'),
             baseColorPicker: document.getElementById('base-color-picker'),
             baseColorHexLabel: document.getElementById('base-color-hex-label'),
+            viewportStage: document.getElementById('viewport-stage'),
+            viewportBgPill: document.getElementById('viewport-bg-pill'),
             threeViewport: document.getElementById('three-viewport'),
             webglFallbackBanner: document.getElementById('webgl-fallback-banner'),
             viewportProductTitle: document.getElementById('viewport-product-title'),
@@ -213,6 +232,7 @@ export class RuangProdukStudio {
             showHeatmapOn3D: false,
             baseColorMode: 'auto',
             baseColor: null,
+            backgroundTemplate: 'product',
             shelfBlurActive: false,
             shelfPulseTimerId: null,
         };
@@ -232,6 +252,7 @@ export class RuangProdukStudio {
                 this.els.themeToggleBtn.setAttribute('aria-pressed', String(isDark));
             }
             this.scene?.setTheme(isDark);
+            this.applyViewportBackground();
         });
 
         if (this.els.themeToggleBtn) {
@@ -253,6 +274,7 @@ export class RuangProdukStudio {
 
         this.competitors = getCompetitorShelfProducts();
         this.bindEvents();
+        this.applyViewportBackground();
         this.renderShelf(null);
         this.renderHistoryList(loadHistory());
         this.updateProductNameCounter();
@@ -420,6 +442,72 @@ export class RuangProdukStudio {
         this.els.baseColorPicker?.addEventListener('input', (event) => {
             this.setBaseColorCustom(event.target.value);
         });
+
+        document.querySelectorAll('.bg-template-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tpl = btn.dataset.bgTemplate;
+                if (tpl && BACKGROUND_LABELS[tpl]) {
+                    this.state.backgroundTemplate = tpl;
+                    this.applyViewportBackground();
+                }
+            });
+        });
+    }
+
+    applyViewportBackground() {
+        const stage = this.els.viewportStage;
+        const tpl = this.state.backgroundTemplate || 'product';
+        const isDark = this.themeManager?.isDark() ?? false;
+
+        if (stage) {
+            stage.classList.remove(
+                'studio-viewport-grid',
+                'viewport-bg-transparent',
+                'viewport-bg-blue-gradient',
+                'viewport-bg-boutique-warm',
+            );
+            stage.style.background = '';
+
+            if (tpl === 'transparent') {
+                stage.classList.add('viewport-bg-transparent');
+            } else if (tpl === 'studio-grid') {
+                stage.classList.add('studio-viewport-grid');
+            } else if (tpl === 'blue-gradient') {
+                stage.classList.add('viewport-bg-blue-gradient');
+            } else if (tpl === 'boutique-warm') {
+                stage.classList.add('viewport-bg-boutique-warm');
+            } else {
+                const [r, g, b] = hexToRgbTuple(this.state.baseColor || '#2563eb');
+                stage.style.background = isDark
+                    ? `radial-gradient(circle at 50% 38%, rgba(${r}, ${g}, ${b}, 0.38) 0%, rgba(${r}, ${g}, ${b}, 0.14) 52%, rgba(6, 13, 26, 0.96) 100%)`
+                    : `radial-gradient(circle at 50% 38%, rgba(${r}, ${g}, ${b}, 0.24) 0%, rgba(${r}, ${g}, ${b}, 0.08) 52%, rgba(248, 250, 252, 0.96) 100%)`;
+            }
+        }
+
+        this.scene?.setTransparentBackdrop(tpl === 'transparent');
+        setSafeText(
+            this.els.viewportBgPill,
+            `Latar: ${BACKGROUND_LABELS[tpl] || 'Sesuai Produk'}`,
+        );
+
+        document.querySelectorAll('.bg-template-btn').forEach((btn) => {
+            const active = btn.dataset.bgTemplate === tpl;
+            btn.setAttribute('aria-pressed', String(active));
+            btn.classList.toggle('border-blue-600', active);
+            btn.classList.toggle('bg-blue-600', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('shadow-2xs', active);
+            btn.classList.toggle('dark:border-sky-400', active);
+            btn.classList.toggle('dark:bg-sky-500', active);
+            btn.classList.toggle('dark:text-slate-950', active);
+
+            btn.classList.toggle('border-blue-200', !active);
+            btn.classList.toggle('bg-white', !active);
+            btn.classList.toggle('text-slate-700', !active);
+            btn.classList.toggle('dark:border-blue-900', !active);
+            btn.classList.toggle('dark:bg-[#0d182e]', !active);
+            btn.classList.toggle('dark:text-slate-200', !active);
+        });
     }
 
     setBaseColorAuto() {
@@ -429,6 +517,7 @@ export class RuangProdukStudio {
         this.state.baseColor = activeCanvas ? extractEdgeAccentHex(activeCanvas) : null;
         this.syncBaseColorUi();
         this.scene?.setBaseColor(null);
+        this.applyViewportBackground();
     }
 
     setBaseColorCustom(rawHex) {
@@ -437,6 +526,7 @@ export class RuangProdukStudio {
         this.state.baseColor = hex;
         this.syncBaseColorUi();
         this.scene?.setBaseColor(hex);
+        this.applyViewportBackground();
     }
 
     syncBaseColorFromSourceCanvas(canvas) {
@@ -445,6 +535,7 @@ export class RuangProdukStudio {
         }
         this.state.baseColor = extractEdgeAccentHex(canvas);
         this.syncBaseColorUi();
+        this.applyViewportBackground();
     }
 
     syncBaseColorUi() {

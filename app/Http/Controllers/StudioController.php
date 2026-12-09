@@ -48,9 +48,38 @@ class StudioController extends Controller
             ],
         ];
 
+        $backgroundTemplates = [
+            [
+                'value' => 'product',
+                'label' => 'Sesuai Produk',
+                'dot' => 'linear-gradient(135deg, #2563eb, #38bdf8)',
+            ],
+            [
+                'value' => 'transparent',
+                'label' => 'Transparan',
+                'dot' => 'repeating-conic-gradient(#cbd5e1 0% 25%, #ffffff 0% 50%) 50% / 8px 8px',
+            ],
+            [
+                'value' => 'studio-grid',
+                'label' => 'Grid Studio',
+                'dot' => '#eff6ff',
+            ],
+            [
+                'value' => 'blue-gradient',
+                'label' => 'Gradien Biru',
+                'dot' => 'linear-gradient(135deg, #1d4ed8, #93c5fd)',
+            ],
+            [
+                'value' => 'boutique-warm',
+                'label' => 'Podium Hangat',
+                'dot' => 'linear-gradient(135deg, #fef3c7, #f59e0b)',
+            ],
+        ];
+
         return view('studio', [
             'packagingShapes' => $packagingShapes,
             'lightingModes' => $lightingModes,
+            'backgroundTemplates' => $backgroundTemplates,
             'maxProductNameLength' => 100,
             'maxUploadMegabytes' => 5,
         ]);

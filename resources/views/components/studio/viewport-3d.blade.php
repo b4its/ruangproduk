@@ -1,5 +1,6 @@
 @props([
     'lightingModes' => [],
+    'backgroundTemplates' => [],
 ])
 
 <section class="overflow-hidden rounded-2xl border border-blue-200/80 bg-white shadow-sm shadow-blue-950/5 transition-colors duration-200 dark:border-blue-900/60 dark:bg-[#0d182e]">
@@ -70,7 +71,30 @@
         </div>
     </div>
 
-    <div class="studio-viewport-grid relative h-[360px] w-full sm:h-[430px]">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 bg-blue-50/40 px-5 py-2.5 dark:border-blue-900/60 dark:bg-[#091224]/70">
+        <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400">
+            Template Latar Belakang
+        </span>
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Template latar belakang 3D">
+            @foreach ($backgroundTemplates as $index => $tpl)
+                <button
+                    type="button"
+                    data-bg-template="{{ $tpl['value'] }}"
+                    aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
+                    class="bg-template-btn inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition {{ $index === 0 ? 'border-blue-600 bg-blue-600 text-white shadow-2xs dark:border-sky-400 dark:bg-sky-500 dark:text-slate-950' : 'border-blue-200 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50 dark:border-blue-900 dark:bg-[#0d182e] dark:text-slate-200 dark:hover:border-sky-400' }}"
+                >
+                    <span
+                        class="h-3 w-3 shrink-0 rounded-full border border-slate-300/80 dark:border-slate-600"
+                        style="background: {{ $tpl['dot'] }};"
+                        aria-hidden="true"
+                    ></span>
+                    <span>{{ $tpl['label'] }}</span>
+                </button>
+            @endforeach
+        </div>
+    </div>
+
+    <div id="viewport-stage" class="studio-viewport-grid relative h-[360px] w-full transition-colors duration-200 sm:h-[430px]">
         <div id="three-viewport" class="h-full w-full cursor-grab active:cursor-grabbing"></div>
 
         <div id="webgl-fallback-banner" class="hidden absolute inset-0 flex-col items-center justify-center gap-2 bg-blue-50/90 p-6 text-center dark:bg-[#091224]/90">
@@ -86,9 +110,14 @@
                 <i data-lucide="scan-eye" class="h-3.5 w-3.5 text-blue-600 dark:text-sky-400" aria-hidden="true"></i>
                 <span>Drag: Putar 360° • Scroll/Pinch: Zoom</span>
             </span>
-            <span id="viewport-lighting-pill" class="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white/85 px-3 py-1 text-[11px] font-semibold text-blue-700 backdrop-blur-sm dark:border-blue-800/80 dark:bg-[#091224]/85 dark:text-sky-300">
-                Pencahayaan: Studio
-            </span>
+            <div class="flex items-center gap-2">
+                <span id="viewport-bg-pill" class="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white/85 px-3 py-1 text-[11px] font-semibold text-slate-700 backdrop-blur-sm dark:border-blue-800/80 dark:bg-[#091224]/85 dark:text-slate-300">
+                    Latar: Sesuai Produk
+                </span>
+                <span id="viewport-lighting-pill" class="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-white/85 px-3 py-1 text-[11px] font-semibold text-blue-700 backdrop-blur-sm dark:border-blue-800/80 dark:bg-[#091224]/85 dark:text-sky-300">
+                    Pencahayaan: Studio
+                </span>
+            </div>
         </div>
     </div>
 </section>
