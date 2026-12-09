@@ -8,7 +8,8 @@ it('renders the Ruang Produk guest workspace without requiring authentication', 
         ->assertSee('Ruang Produk')
         ->assertSee('favicon.svg')
         ->assertSee('rp-logo-grad')
-        ->assertSee('Mode Tamu')
+        ->assertDontSee('Mode Tamu Aktif')
+        ->assertDontSee('Validasi Magic Bytes')
         ->assertDontSee('Log in')
         ->assertDontSee('Register');
 });

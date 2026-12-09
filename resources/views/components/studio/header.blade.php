@@ -19,12 +19,6 @@
         </div>
 
         <div class="flex shrink-0 items-center gap-2 sm:gap-3">
-            <div class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-200 bg-sky-50/90 px-2.5 py-1 text-[11px] font-medium text-sky-800 sm:px-3 sm:py-1.5 sm:text-xs dark:border-sky-800/70 dark:bg-sky-950/50 dark:text-sky-300">
-                <i data-lucide="shield-check" class="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-sky-400" aria-hidden="true"></i>
-                <span class="hidden lg:inline">Mode Tamu Aktif • 100% Client-Side</span>
-                <span class="lg:hidden">Mode Tamu</span>
-            </div>
-
             <button
                 id="theme-toggle-btn"
                 type="button"

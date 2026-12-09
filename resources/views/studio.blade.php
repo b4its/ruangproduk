@@ -28,9 +28,8 @@
         </main>
 
         <footer class="border-t border-blue-200/70 bg-white/70 py-4 text-center text-xs text-slate-500 dark:border-blue-900/50 dark:bg-[#091224]/80 dark:text-slate-400">
-            <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-2 px-4 sm:px-6 lg:px-8">
                 <span class="font-semibold text-slate-700 dark:text-slate-300">Ruang Produk — Studio Pratinjau Kemasan 3D UMKM</span>
-                <span>Mode Tamu Tanpa Login • Validasi Magic Bytes • Analisis Client-Side</span>
             </div>
         </footer>
     </div>
