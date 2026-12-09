@@ -132,6 +132,74 @@
                                 </span>
                             </div>
 
+                            {{-- Interactive-look 3D Visual Stage Preview --}}
+                            <div class="rp-hero-stage relative mb-4 overflow-hidden rounded-2xl border border-blue-200/80 p-4 dark:border-sky-500/25">
+                                <div class="pointer-events-none absolute top-2.5 left-2.5 h-3 w-3 rounded-tl border-t-2 border-l-2 border-[#0052FF]/40 dark:border-[#00C2FF]/50" aria-hidden="true"></div>
+                                <div class="pointer-events-none absolute top-2.5 right-2.5 h-3 w-3 rounded-tr border-t-2 border-r-2 border-[#0052FF]/40 dark:border-[#00C2FF]/50" aria-hidden="true"></div>
+                                <div class="pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 rounded-bl border-b-2 border-l-2 border-[#0052FF]/40 dark:border-[#00C2FF]/50" aria-hidden="true"></div>
+                                <div class="pointer-events-none absolute right-2.5 bottom-2.5 h-3 w-3 rounded-br border-r-2 border-b-2 border-[#0052FF]/40 dark:border-[#00C2FF]/50" aria-hidden="true"></div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-[#0052FF] shadow-2xs dark:bg-[#0B132B]/90 dark:text-[#00C2FF]">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                        <span>Pratinjau Studio 3D</span>
+                                    </span>
+                                    <span class="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#0B132B]/80 dark:text-slate-300">
+                                        Putar • Zoom • Kustomisasi
+                                    </span>
+                                </div>
+
+                                <div class="relative mx-auto my-2 flex h-32 items-center justify-center sm:h-36">
+                                    {{-- Pedestal glow ring --}}
+                                    <div class="pointer-events-none absolute bottom-2 h-8 w-44 rounded-full bg-gradient-to-r from-[#0052FF]/25 via-[#00C2FF]/35 to-[#0052FF]/25 blur-md" aria-hidden="true"></div>
+                                    <div class="pointer-events-none absolute bottom-3 h-5 w-40 rounded-full border border-[#0052FF]/25 dark:border-[#00C2FF]/35" aria-hidden="true"></div>
+
+                                    {{-- Crisp 3D Packaging Trio Illustration --}}
+                                    <svg viewBox="0 0 260 128" class="rp-float relative z-10 h-28 w-auto drop-shadow-md sm:h-32" fill="none" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="rpBoxFront" x1="0" y1="0" x2="1" y2="1">
+                                                <stop offset="0%" stop-color="#0052FF" />
+                                                <stop offset="100%" stop-color="#0095FF" />
+                                            </linearGradient>
+                                            <linearGradient id="rpBoxSide" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#0039B3" />
+                                                <stop offset="100%" stop-color="#0B132B" />
+                                            </linearGradient>
+                                            <linearGradient id="rpBoxTop" x1="0" y1="0" x2="1" y2="1">
+                                                <stop offset="0%" stop-color="#60A5FA" />
+                                                <stop offset="100%" stop-color="#00C2FF" />
+                                            </linearGradient>
+                                            <linearGradient id="rpBottleBody" x1="0" y1="0" x2="1" y2="0">
+                                                <stop offset="0%" stop-color="#0284C7" />
+                                                <stop offset="45%" stop-color="#38BDF8" />
+                                                <stop offset="100%" stop-color="#0052FF" />
+                                            </linearGradient>
+                                        </defs>
+
+                                        {{-- Center Packaging Box (Isometric 3D) --}}
+                                        <polygon points="130,22 174,40 130,58 86,40" fill="url(#rpBoxTop)" />
+                                        <polygon points="86,40 130,58 130,108 86,90" fill="url(#rpBoxFront)" />
+                                        <polygon points="130,58 174,40 174,90 130,108" fill="url(#rpBoxSide)" />
+                                        <polygon points="94,52 122,63 122,88 94,77" rx="3" fill="#F0F5FF" fill-opacity="0.92" />
+                                        <rect x="98" y="61" width="16" height="4" rx="2" transform="skewY(22)" fill="#0052FF" />
+
+                                        {{-- Left Standing Pouch --}}
+                                        <path d="M36 46 L68 46 L73 102 C73 106 69 108 65 108 L39 108 C35 108 31 106 31 102 Z" fill="url(#rpBoxFront)" fill-opacity="0.9" stroke="#93C5FD" stroke-width="1.5" />
+                                        <rect x="37" y="42" width="30" height="6" rx="2" fill="#00C2FF" />
+                                        <rect x="41" y="62" width="22" height="24" rx="4" fill="#FFFFFF" fill-opacity="0.9" />
+                                        <circle cx="52" cy="72" r="5" fill="#0052FF" />
+
+                                        {{-- Right Bottle --}}
+                                        <rect x="198" y="28" width="16" height="10" rx="2" fill="#0B132B" />
+                                        <rect x="201" y="38" width="10" height="6" fill="#00C2FF" />
+                                        <path d="M190 48 C190 43 222 43 222 48 L224 102 C224 106 220 108 216 108 L196 108 C192 108 188 106 188 102 Z" fill="url(#rpBottleBody)" />
+                                        <rect x="193" y="62" width="26" height="28" rx="4" fill="#FFFFFF" fill-opacity="0.92" />
+                                        <rect x="198" y="70" width="16" height="4" rx="2" fill="#0052FF" />
+                                        <rect x="198" y="78" width="11" height="3" rx="1.5" fill="#38BDF8" />
+                                    </svg>
+                                </div>
+                            </div>
+
                             <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2">
                                 @foreach ($packagingCatalog as $item)
                                     <a
@@ -157,6 +225,27 @@
                                 </a>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            {{-- UMKM Category Strip --}}
+            <section class="mx-auto max-w-[1440px] px-4 pb-4 sm:px-6 lg:px-8" aria-label="Kategori produk UMKM yang cocok">
+                <div class="futuristic-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200/80 px-4 py-3 sm:px-6 dark:border-sky-500/25">
+                    <span class="text-xs font-bold text-[#0B132B] dark:text-[#F0F5FF]">Cocok untuk berbagai produk UMKM:</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        @foreach ([
+                            ['icon' => 'coffee', 'label' => 'Kopi & Minuman'],
+                            ['icon' => 'cookie', 'label' => 'Snack & Oleh-oleh'],
+                            ['icon' => 'sparkles', 'label' => 'Skincare & Kosmetik'],
+                            ['icon' => 'droplets', 'label' => 'Madu & Herbal'],
+                            ['icon' => 'gift', 'label' => 'Kriya & Hampers'],
+                        ] as $cat)
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-[#F0F5FF]/80 px-3 py-1 text-[11px] font-semibold text-slate-700 dark:border-sky-500/25 dark:bg-[#0B132B] dark:text-slate-200">
+                                <i data-lucide="{{ $cat['icon'] }}" class="h-3 w-3 text-[#0052FF] dark:text-[#00C2FF]" aria-hidden="true"></i>
+                                <span>{{ $cat['label'] }}</span>
+                            </span>
+                        @endforeach
                     </div>
                 </div>
             </section>
