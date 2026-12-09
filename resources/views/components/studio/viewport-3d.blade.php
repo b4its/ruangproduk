@@ -3,10 +3,11 @@
     'backgroundTemplates' => [],
 ])
 
-<section class="futuristic-card overflow-hidden rounded-2xl border border-blue-200/80 transition-colors duration-200 dark:border-sky-500/25">
+<section class="futuristic-card relative overflow-hidden rounded-2xl border border-blue-200/80 transition-colors duration-200 dark:border-sky-500/25">
+    <div class="h-0.5 w-full bg-gradient-to-r from-[#0052FF] via-[#00C2FF] to-[#0052FF]" aria-hidden="true"></div>
     <div class="flex flex-col gap-3 border-b border-blue-100 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5 sm:py-3.5 dark:border-blue-900/60">
         <div class="flex min-w-0 items-center gap-2.5">
-            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white dark:bg-blue-500">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0052FF] to-[#00C2FF] text-white shadow-xs shadow-blue-600/25">
                 <i data-lucide="box" class="h-4 w-4" aria-hidden="true"></i>
             </div>
             <div class="min-w-0 flex-1">
@@ -148,7 +149,7 @@
             <i data-lucide="alert-circle" class="h-7 w-7 text-blue-600 dark:text-sky-400" aria-hidden="true"></i>
             <p class="text-sm font-bold text-slate-900 dark:text-white">WebGL tidak aktif pada peramban ini</p>
             <p class="max-w-md text-xs text-slate-600 dark:text-slate-400">
-                Analisis skor kontras visual, overlay heatmap 2D, dan simulasi rak kompetitor tetap dapat digunakan sepenuhnya.
+                Kustomisasi warna bagian produk dan simulasi rak kompetitor tetap dapat digunakan sepenuhnya.
             </p>
         </div>
 

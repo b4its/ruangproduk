@@ -1,7 +1,7 @@
 <section class="futuristic-card rounded-2xl border border-blue-200/80 p-4 transition-colors duration-200 sm:p-5 dark:border-sky-500/25">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 pb-4 dark:border-blue-900/60">
         <div class="flex items-center gap-2.5">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-sky-400">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#0052FF] to-[#00C2FF] text-white shadow-xs shadow-blue-600/25">
                 <i data-lucide="clock" class="h-4 w-4" aria-hidden="true"></i>
             </div>
             <div>
@@ -37,9 +37,11 @@
         <span id="history-feedback-text"></span>
     </div>
 
-    <div id="history-empty-state" class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-blue-200 bg-blue-50/30 px-4 py-7 text-center dark:border-blue-900/60 dark:bg-[#091224]">
-        <i data-lucide="package" class="h-6 w-6 text-blue-400 dark:text-blue-600" aria-hidden="true"></i>
-        <p class="text-xs font-medium text-slate-600 dark:text-slate-400">
+    <div id="history-empty-state" class="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-blue-200 bg-gradient-to-b from-blue-50/50 to-white/60 px-4 py-8 text-center dark:border-blue-900/60 dark:from-[#091224] dark:to-[#0B132B]/70">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100/80 text-[#0052FF] dark:bg-blue-950 dark:text-[#00C2FF]">
+            <i data-lucide="package" class="h-5 w-5" aria-hidden="true"></i>
+        </div>
+        <p class="max-w-md text-xs font-medium text-slate-600 dark:text-slate-400">
             Belum ada riwayat pengujian tersimpan. Tekan &ldquo;Simpan Model Produk&rdquo; untuk menyimpan hasil pertama Anda.
         </p>
     </div>
