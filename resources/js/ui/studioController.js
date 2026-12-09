@@ -12,6 +12,7 @@ import {
     Milk,
     Moon,
     Package,
+    Palette,
     RefreshCw,
     ScanEye,
     ShieldCheck,
@@ -50,6 +51,7 @@ import {
     validateProductName,
 } from '../core/sanitizer.js';
 import { ThemeManager } from '../core/themeManager.js';
+import { extractEdgeAccentHex, normalizeHexColor } from '../three/packagingMeshes.js';
 import { PackagingStudioScene } from '../three/packagingScene.js';
 
 const LIGHTING_LABELS = {
@@ -72,6 +74,7 @@ const LUCIDE_ICON_MAP = {
     Milk,
     Moon,
     Package,
+    Palette,
     RefreshCw,
     ScanEye,
     ShieldCheck,
@@ -157,6 +160,9 @@ export class RuangProdukStudio {
             selectedSourceMeta: document.getElementById('selected-source-meta'),
             fileUploadError: document.getElementById('file-upload-error'),
             fileUploadErrorText: document.getElementById('file-upload-error-text'),
+            baseColorAutoBtn: document.getElementById('base-color-auto-btn'),
+            baseColorPicker: document.getElementById('base-color-picker'),
+            baseColorHexLabel: document.getElementById('base-color-hex-label'),
             threeViewport: document.getElementById('three-viewport'),
             webglFallbackBanner: document.getElementById('webgl-fallback-banner'),
             viewportProductTitle: document.getElementById('viewport-product-title'),
@@ -205,6 +211,8 @@ export class RuangProdukStudio {
             heatmapVisible: true,
             heatmapOpacity: 0.65,
             showHeatmapOn3D: false,
+            baseColorMode: 'auto',
+            baseColor: null,
             shelfBlurActive: false,
             shelfPulseTimerId: null,
         };
@@ -394,6 +402,93 @@ export class RuangProdukStudio {
         this.els.resetDemoBtn?.addEventListener('click', () => {
             this.handleResetDemoData();
         });
+
+        // Base color controls (Auto from image vs custom swatches/picker)
+        this.els.baseColorAutoBtn?.addEventListener('click', () => {
+            this.setBaseColorAuto();
+        });
+
+        document.querySelectorAll('.base-color-swatch').forEach((swatch) => {
+            swatch.addEventListener('click', () => {
+                const hex = swatch.dataset.baseColor;
+                if (hex) {
+                    this.setBaseColorCustom(hex);
+                }
+            });
+        });
+
+        this.els.baseColorPicker?.addEventListener('input', (event) => {
+            this.setBaseColorCustom(event.target.value);
+        });
+    }
+
+    setBaseColorAuto() {
+        this.state.baseColorMode = 'auto';
+        const activeCanvas =
+            this.state.activeSource?.canvas || this.state.lastRendered?.sourceCanvas || null;
+        this.state.baseColor = activeCanvas ? extractEdgeAccentHex(activeCanvas) : null;
+        this.syncBaseColorUi();
+        this.scene?.setBaseColor(null);
+    }
+
+    setBaseColorCustom(rawHex) {
+        const hex = normalizeHexColor(rawHex);
+        this.state.baseColorMode = 'custom';
+        this.state.baseColor = hex;
+        this.syncBaseColorUi();
+        this.scene?.setBaseColor(hex);
+    }
+
+    syncBaseColorFromSourceCanvas(canvas) {
+        if (this.state.baseColorMode !== 'auto' || !canvas) {
+            return;
+        }
+        this.state.baseColor = extractEdgeAccentHex(canvas);
+        this.syncBaseColorUi();
+    }
+
+    syncBaseColorUi() {
+        const isAuto = this.state.baseColorMode === 'auto';
+        const displayHex = this.state.baseColor || '#2563eb';
+
+        if (this.els.baseColorPicker) {
+            this.els.baseColorPicker.value = displayHex;
+        }
+
+        if (this.els.baseColorHexLabel) {
+            setSafeText(
+                this.els.baseColorHexLabel,
+                isAuto
+                    ? this.state.baseColor
+                        ? `Auto (${displayHex.toUpperCase()})`
+                        : 'Auto'
+                    : displayHex.toUpperCase(),
+            );
+        }
+
+        if (this.els.baseColorAutoBtn) {
+            this.els.baseColorAutoBtn.setAttribute('aria-pressed', String(isAuto));
+            this.els.baseColorAutoBtn.classList.toggle('bg-blue-600', isAuto);
+            this.els.baseColorAutoBtn.classList.toggle('text-white', isAuto);
+            this.els.baseColorAutoBtn.classList.toggle('border-blue-600', isAuto);
+            this.els.baseColorAutoBtn.classList.toggle('dark:bg-sky-500', isAuto);
+            this.els.baseColorAutoBtn.classList.toggle('dark:text-slate-950', isAuto);
+            this.els.baseColorAutoBtn.classList.toggle('bg-white', !isAuto);
+            this.els.baseColorAutoBtn.classList.toggle('text-slate-700', !isAuto);
+            this.els.baseColorAutoBtn.classList.toggle('border-blue-200', !isAuto);
+            this.els.baseColorAutoBtn.classList.toggle('dark:bg-[#0d182e]', !isAuto);
+            this.els.baseColorAutoBtn.classList.toggle('dark:text-slate-200', !isAuto);
+        }
+
+        document.querySelectorAll('.base-color-swatch').forEach((swatch) => {
+            const matches =
+                !isAuto &&
+                swatch.dataset.baseColor?.toLowerCase() === this.state.baseColor?.toLowerCase();
+            swatch.classList.toggle('ring-2', matches);
+            swatch.classList.toggle('ring-blue-600', matches);
+            swatch.classList.toggle('ring-offset-2', matches);
+            swatch.classList.toggle('dark:ring-sky-400', matches);
+        });
     }
 
     getSelectedShape() {
@@ -511,6 +606,7 @@ export class RuangProdukStudio {
 
         this.hideFileUploadError();
         this.highlightPresetButton(presetId);
+        this.syncBaseColorFromSourceCanvas(preset.canvas);
         this.showSelectedSourceCard({
             name: `${preset.label} (${preset.suggestedName})`,
             meta: this.state.activeSource.metaText,
@@ -545,6 +641,7 @@ export class RuangProdukStudio {
                     metaText: `${check.detectedMime.replace('image/', '').toUpperCase()} • ${formatFileSize(file.size)} • ${img.naturalWidth}x${img.naturalHeight}px`,
                 };
                 this.hideFileUploadError();
+                this.syncBaseColorFromSourceCanvas(canvas);
                 this.showSelectedSourceCard({
                     name: file.name,
                     meta: this.state.activeSource.metaText,
@@ -604,6 +701,8 @@ export class RuangProdukStudio {
             shape: renderedPayload.shape,
             contrastScore: analysis.contrastScore,
             sourceType: renderedPayload.sourceType,
+            baseColorMode: this.state.baseColorMode,
+            baseColor: this.state.baseColor,
             thumbnailDataUrl,
             timestamp: new Date().toISOString(),
         });
@@ -621,6 +720,7 @@ export class RuangProdukStudio {
             heatmapCanvas: analysis.heatmapCanvas,
             showHeatmapOn3D: this.state.showHeatmapOn3D,
             heatmapOpacity: this.state.heatmapOpacity,
+            baseColor: this.state.baseColorMode === 'custom' ? this.state.baseColor : null,
         });
 
         setSafeText(this.els.viewportProductTitle, productName);
@@ -990,6 +1090,15 @@ export class RuangProdukStudio {
             dataUrl,
         });
 
+        if (entry.baseColorMode === 'custom' && entry.baseColor) {
+            this.state.baseColorMode = 'custom';
+            this.state.baseColor = entry.baseColor;
+            this.syncBaseColorUi();
+        } else {
+            this.state.baseColorMode = 'auto';
+            this.syncBaseColorFromSourceCanvas(sourceCanvas);
+        }
+
         const analysis = analyzeDesignImage(sourceCanvas);
         const restored = {
             productName: entry.productName,
@@ -1029,6 +1138,10 @@ export class RuangProdukStudio {
         this.state.pendingFileError = null;
         this.state.lastRendered = null;
         this.state.showHeatmapOn3D = false;
+        this.state.baseColorMode = 'auto';
+        this.state.baseColor = null;
+        this.syncBaseColorUi();
+        this.scene?.setBaseColor(null);
 
         if (this.els.productNameInput) {
             this.els.productNameInput.value = '';

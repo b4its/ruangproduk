@@ -79,6 +79,68 @@
                 </div>
             </fieldset>
 
+            {{-- 2b. Warna Dasar Model 3D --}}
+            <div class="rounded-xl border border-blue-200/80 bg-blue-50/40 p-3.5 dark:border-blue-900/70 dark:bg-[#091224]">
+                <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="palette" class="h-3.5 w-3.5 text-blue-600 dark:text-sky-400" aria-hidden="true"></i>
+                        <span class="text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                            Warna Dasar Model 3D
+                        </span>
+                    </div>
+                    <span id="base-color-hex-label" class="rounded-md bg-blue-100 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-800 dark:bg-blue-950 dark:text-sky-300">
+                        Auto
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button
+                        id="base-color-auto-btn"
+                        type="button"
+                        aria-pressed="true"
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-600 bg-blue-600 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:bg-blue-700 dark:border-sky-400 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+                    >
+                        <i data-lucide="sparkles" class="h-3 w-3" aria-hidden="true"></i>
+                        <span>Ikuti Gambar</span>
+                    </button>
+
+                    <div class="flex items-center gap-1.5" role="group" aria-label="Pilihan warna dasar model 3D">
+                        @foreach ([
+                            ['hex' => '#2563eb', 'label' => 'Biru Royal'],
+                            ['hex' => '#0f172a', 'label' => 'Navy Gelap'],
+                            ['hex' => '#f8fafc', 'label' => 'Putih Bersih'],
+                            ['hex' => '#b45309', 'label' => 'Kraft Cokelat'],
+                            ['hex' => '#059669', 'label' => 'Hijau Zamrud'],
+                            ['hex' => '#991b1b', 'label' => 'Merah Marun'],
+                        ] as $swatch)
+                            <button
+                                type="button"
+                                data-base-color="{{ $swatch['hex'] }}"
+                                title="{{ $swatch['label'] }}"
+                                aria-label="Warna dasar {{ $swatch['label'] }}"
+                                class="base-color-swatch h-6 w-6 cursor-pointer rounded-full border border-slate-300 shadow-2xs transition hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-600"
+                                style="background-color: {{ $swatch['hex'] }};"
+                            ></button>
+                        @endforeach
+                    </div>
+
+                    <label
+                        for="base-color-picker"
+                        title="Pilih warna dasar kustom"
+                        class="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-blue-400 dark:border-blue-800 dark:bg-[#0d182e] dark:text-slate-200 dark:hover:border-sky-400"
+                    >
+                        <input
+                            id="base-color-picker"
+                            type="color"
+                            value="#2563eb"
+                            aria-label="Pemilih warna dasar kustom"
+                            class="h-4 w-4 cursor-pointer rounded border-0 bg-transparent p-0"
+                        >
+                        <span>Kustom</span>
+                    </label>
+                </div>
+            </div>
+
             {{-- 3. Preset Desain Kemasan Demo --}}
             <div>
                 <div class="mb-2 flex items-center justify-between gap-2">
