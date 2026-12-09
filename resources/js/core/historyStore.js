@@ -14,6 +14,7 @@ export const PACKAGING_SHAPE_LABELS = {
 
 const VALID_SHAPES = new Set(Object.keys(PACKAGING_SHAPE_LABELS));
 const SAFE_DATA_URL_PATTERN = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const MAX_THUMBNAIL_DATA_URL_LENGTH = 512_000;
 const SAFE_HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
 function getStorage(customStorage) {
@@ -58,7 +59,9 @@ export function normalizeHistoryEntry(raw) {
         : 0;
 
     const thumbnailDataUrl =
-        typeof raw.thumbnailDataUrl === 'string' && SAFE_DATA_URL_PATTERN.test(raw.thumbnailDataUrl)
+        typeof raw.thumbnailDataUrl === 'string' &&
+        raw.thumbnailDataUrl.length <= MAX_THUMBNAIL_DATA_URL_LENGTH &&
+        SAFE_DATA_URL_PATTERN.test(raw.thumbnailDataUrl)
             ? raw.thumbnailDataUrl
             : null;
 

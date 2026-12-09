@@ -161,6 +161,15 @@ test('validateImageFile rejects missing, spoofed extension, and >5 MB files with
     const bombRes = await validateImageFile(bombFile);
     assert.equal(bombRes.valid, false);
     assert.equal(bombRes.error, IMAGE_DIMENSION_ERROR);
+
+    // Parses JPEG dimensions even when 0xFF fill bytes precede SOF0
+    const paddedJpeg = new Uint8Array([
+        0xff, 0xd8, 0xff, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x18, 0x00, 0x18, 0x00, 0x03, 0x01,
+    ]);
+    assert.deepEqual(parseImageDimensionsFromBytes(paddedJpeg, 'image/jpeg'), {
+        width: 6144,
+        height: 6144,
+    });
 });
 
 test('computeSaliencyMetricsFromRgba scores high-contrast packaging higher than flat low-contrast surface', () => {
@@ -245,6 +254,22 @@ test('historyStore persists sanitized entries under shelfclash_3d_history and re
     assert.equal(loaded[0].productName, 'Valid Teh Herbal');
     assert.equal(loaded[0].contrastScore, 100);
     assert.equal(loaded[0].thumbnailDataUrl, null);
+
+    // Rejects oversized thumbnailDataUrl payloads in localStorage
+    storage.setItem(
+        HISTORY_STORAGE_KEY,
+        JSON.stringify([
+            {
+                productName: 'Oversized Thumb',
+                shape: 'box',
+                contrastScore: 80,
+                thumbnailDataUrl: `data:image/png;base64,${'A'.repeat(600_000)}`,
+            },
+        ]),
+    );
+    const loadedOversized = loadHistory(storage);
+    assert.equal(loadedOversized.length, 1);
+    assert.equal(loadedOversized[0].thumbnailDataUrl, null);
 
     // Bounds history size
     for (let i = 0; i < MAX_HISTORY_ITEMS + 5; i++) {

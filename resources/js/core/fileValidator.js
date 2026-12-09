@@ -128,6 +128,10 @@ export function parseImageDimensionsFromBytes(bytes, mime) {
                 continue;
             }
             const marker = bytes[offset + 1];
+            if (marker === 0xff) {
+                offset++;
+                continue;
+            }
             // SOF0 (0xC0), SOF1 (0xC1), SOF2 (0xC2), SOF3 (0xC3)
             if (marker >= 0xc0 && marker <= 0xc3 && offset + 9 < bytes.length) {
                 return {

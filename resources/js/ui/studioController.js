@@ -228,6 +228,7 @@ export class RuangProdukStudio {
             activeSource: null,
             pendingFileError: null,
             pendingFileValidation: Promise.resolve(),
+            uploadSequenceId: 0,
             lastRendered: null,
             officialRendered: null,
             previewMode: 'live',
@@ -729,6 +730,7 @@ export class RuangProdukStudio {
         }
         const preset = this.presetsCache[presetId];
 
+        this.state.uploadSequenceId += 1;
         this.state.pendingFileError = null;
         this.state.pendingFileValidation = Promise.resolve();
         this.state.activeSource = {
@@ -758,9 +760,13 @@ export class RuangProdukStudio {
     handleUploadedFile(file) {
         this.highlightPresetButton(null);
         this.state.activeSource = null;
+        const sequenceId = ++this.state.uploadSequenceId;
 
         const runValidation = async () => {
             const check = await validateImageFile(file);
+            if (sequenceId !== this.state.uploadSequenceId) {
+                return;
+            }
             if (!check.valid) {
                 this.state.pendingFileError = check.error;
                 this.hideSelectedSourceCard();
@@ -771,6 +777,9 @@ export class RuangProdukStudio {
             try {
                 const rawDataUrl = await readFileAsDataUrl(file);
                 const img = await loadImageElement(rawDataUrl);
+                if (sequenceId !== this.state.uploadSequenceId) {
+                    return;
+                }
 
                 if (
                     img.naturalWidth > MAX_IMAGE_DIMENSION ||
@@ -788,7 +797,8 @@ export class RuangProdukStudio {
                 const canvas = imageToCanvas(img, 1536);
                 const cleanDataUrl = canvas.toDataURL('image/png');
 
-                this.state.pendingFileError = null;
+                this.state.uploadSequenceId += 1;
+        this.state.pendingFileError = null;
                 this.state.activeSource = {
                     type: 'upload',
                     label: check.safeName,
@@ -806,6 +816,9 @@ export class RuangProdukStudio {
                 this.state.previewMode = 'live';
                 this.renderLiveDraftPreview();
             } catch {
+                if (sequenceId !== this.state.uploadSequenceId) {
+                    return;
+                }
                 this.state.pendingFileError = INVALID_FILE_ERROR;
                 this.state.activeSource = null;
                 this.hideSelectedSourceCard();
@@ -1208,6 +1221,7 @@ export class RuangProdukStudio {
             dataUrl = fallbackPreset.dataUrl;
         }
 
+        this.state.uploadSequenceId += 1;
         this.state.pendingFileError = null;
         this.state.activeSource = {
             type: entry.sourceType || 'history',
@@ -1269,6 +1283,7 @@ export class RuangProdukStudio {
         this.renderHistoryList([]);
 
         this.state.activeSource = null;
+        this.state.uploadSequenceId += 1;
         this.state.pendingFileError = null;
         this.state.lastRendered = null;
         this.state.officialRendered = null;
