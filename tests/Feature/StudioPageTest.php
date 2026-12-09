@@ -11,39 +11,39 @@ it('renders the Ruang Produk guest workspace without requiring authentication', 
         ->assertDontSee('Register');
 });
 
-it('displays all three 3D packaging shapes, presets, and studio actions', function () {
+it('displays all six 3D packaging templates, presets, and studio actions', function () {
     $response = $this->get('/');
 
     $response->assertOk()
         ->assertSee('Kotak Kemasan')
         ->assertSee('Botol')
         ->assertSee('Standing Pouch')
+        ->assertSee('Kaleng Minuman')
+        ->assertSee('Toples / Jar')
+        ->assertSee('Botol Pump')
         ->assertSee('Gunakan Preset Kemasan 1')
         ->assertSee('Gunakan Preset Kemasan 2')
         ->assertSee('Render 3D & Analisis Visual')
         ->assertSee('Reset Data Demo');
 });
 
-it('includes light and dark theme switch, saliency heatmap, shelf blur, and local history key', function () {
+it('includes detailed part color customization, surface finishes, background templates, and removes saliency heatmap', function () {
     $response = $this->get('/');
 
     $response->assertOk()
         ->assertSee('theme-toggle-btn')
-        ->assertSee('Mode Gelap')
-        ->assertSee('Mode Terang')
-        ->assertSee('Visual Saliency Heatmap')
-        ->assertSee('Simulasi Etalase Rak Kompetitor')
-        ->assertSee('Aktifkan Blur Pandangan')
-        ->assertSee('Warna Dasar Model 3D')
-        ->assertSee('Ikuti Gambar')
-        ->assertSee('base-color-picker')
+        ->assertSee('Kustomisasi Warna & Material Detail Produk')
+        ->assertSee('Bodi / Permukaan Utama')
+        ->assertSee('Bagian Atas / Tutup')
+        ->assertSee('Samping / Cincin Leher')
+        ->assertSee('Bagian Bawah / Dasar')
+        ->assertSee('Finishing Material Permukaan')
         ->assertSee('Template Latar Belakang')
         ->assertSee('Sesuai Produk')
         ->assertSee('Transparan')
-        ->assertSee('Grid Studio')
-        ->assertSee('Gradien Biru')
-        ->assertSee('Podium Hangat')
-        ->assertSee('shelfclash_3d_history');
+        ->assertSee('shelfclash_3d_history')
+        ->assertDontSee('Skor Kontras Visual')
+        ->assertDontSee('Visual Saliency Heatmap');
 });
 
 it('enforces product name and upload boundary configuration in the studio view', function () {
