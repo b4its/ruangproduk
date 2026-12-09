@@ -9,10 +9,13 @@ import {
     validateProductName,
 } from '../../resources/js/core/sanitizer.js';
 import {
+    IMAGE_DIMENSION_ERROR,
     INVALID_FILE_ERROR,
     MAX_IMAGE_BYTES,
     MISSING_IMAGE_ERROR,
     detectImageFormatFromBytes,
+    parseImageDimensionsFromBytes,
+    sanitizeFileName,
     validateImageFile,
 } from '../../resources/js/core/fileValidator.js';
 import { computeSaliencyMetricsFromRgba } from '../../resources/js/core/saliencyAnalyzer.js';
@@ -132,6 +135,32 @@ test('validateImageFile rejects missing, spoofed extension, and >5 MB files with
     const oversizeRes = await validateImageFile(oversized);
     assert.equal(oversizeRes.valid, false);
     assert.equal(oversizeRes.error, INVALID_FILE_ERROR);
+
+    // Rejects SVG/HTML polyglot disguised as .png
+    const svgSpoof = new File(['<svg onload="alert(1)"></svg>'], '../../<script>.png', {
+        type: 'image/png',
+    });
+    const svgRes = await validateImageFile(svgSpoof);
+    assert.equal(svgRes.valid, false);
+    assert.equal(svgRes.error, INVALID_FILE_ERROR);
+    assert.equal(sanitizeFileName('../../<script>.png').includes('/'), false);
+    assert.equal(sanitizeFileName('../../<script>.png').includes('<'), false);
+
+    // Rejects PNG decompression bomb declaring 10000x10000 in IHDR
+    const pngBomb = new Uint8Array(24);
+    pngBomb.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
+    pngBomb.set([0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52], 8);
+    const dv = new DataView(pngBomb.buffer);
+    dv.setUint32(16, 10000, false);
+    dv.setUint32(20, 10000, false);
+    assert.deepEqual(parseImageDimensionsFromBytes(pngBomb, 'image/png'), {
+        width: 10000,
+        height: 10000,
+    });
+    const bombFile = new File([pngBomb], 'bomb.png', { type: 'image/png' });
+    const bombRes = await validateImageFile(bombFile);
+    assert.equal(bombRes.valid, false);
+    assert.equal(bombRes.error, IMAGE_DIMENSION_ERROR);
 });
 
 test('computeSaliencyMetricsFromRgba scores high-contrast packaging higher than flat low-contrast surface', () => {

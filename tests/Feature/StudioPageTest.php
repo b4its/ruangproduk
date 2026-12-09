@@ -60,3 +60,18 @@ it('enforces product name and upload boundary configuration in the studio view',
         ->assertSee('maxlength="100"', false)
         ->assertSee('accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"', false);
 });
+
+it('sends strict anti-crawling and security headers on the studio response', function () {
+    $response = $this->get('/');
+
+    $response->assertOk()
+        ->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet, noimageindex')
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('X-Frame-Options', 'DENY')
+        ->assertHeader('Referrer-Policy', 'no-referrer')
+        ->assertSee('<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">', false);
+
+    expect($response->headers->get('Content-Security-Policy'))
+        ->toContain("object-src 'none'")
+        ->toContain("frame-ancestors 'none'");
+});
