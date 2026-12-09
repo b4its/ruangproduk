@@ -43,7 +43,7 @@ function getStorage(customStorage) {
  * } | null}
  */
 export function normalizeHistoryEntry(raw) {
-    if (!raw || typeof raw !== 'object') {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
         return null;
     }
 
