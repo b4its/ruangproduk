@@ -1,6 +1,6 @@
 <header class="sticky top-0 z-30 border-b border-blue-200/80 bg-white/80 backdrop-blur-xl transition-colors duration-200 dark:border-sky-500/20 dark:bg-[#060d1c]/85">
     <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-2.5 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-8">
-        <div class="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+        <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
             <x-studio.brand-logo size-class="h-10 w-10 sm:h-11 sm:w-11" />
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
@@ -16,7 +16,7 @@
                     Pratinjau kemasan 3D interaktif, kustomisasi material detail, dan simulasi rak ritel UMKM
                 </p>
             </div>
-        </div>
+        </a>
 
         <div class="flex shrink-0 items-center gap-2 sm:gap-3">
             <a

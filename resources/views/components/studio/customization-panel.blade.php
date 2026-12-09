@@ -1,7 +1,7 @@
 <section class="futuristic-card rounded-2xl border border-blue-200/80 p-4 transition-colors duration-200 sm:p-5 dark:border-sky-500/25">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 pb-4 dark:border-blue-900/60">
         <div class="flex items-center gap-2.5">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-sky-400">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#0052FF] to-[#00C2FF] text-white shadow-xs shadow-blue-600/25">
                 <i data-lucide="palette" class="h-4 w-4" aria-hidden="true"></i>
             </div>
             <div>

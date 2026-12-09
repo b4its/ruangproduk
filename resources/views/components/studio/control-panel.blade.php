@@ -8,7 +8,7 @@
     <form id="studio-render-form" novalidate class="futuristic-card rounded-2xl border border-blue-200/80 p-4 transition-colors duration-200 sm:p-6 dark:border-sky-500/25">
         <div class="mb-5 flex items-center justify-between gap-2 border-b border-blue-100 pb-4 dark:border-blue-900/60">
             <div class="flex items-center gap-2.5">
-                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-sky-400">
+                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#0052FF] to-[#00C2FF] text-white shadow-xs shadow-blue-600/25">
                     <i data-lucide="sliders-horizontal" class="h-4 w-4" aria-hidden="true"></i>
                 </div>
                 <div>
@@ -188,7 +188,7 @@
             <button
                 id="render-studio-btn"
                 type="submit"
-                class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/25 transition hover:from-blue-700 hover:to-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-[0.99] dark:from-blue-500 dark:to-sky-500 dark:hover:from-blue-600 dark:hover:to-sky-600 dark:focus-visible:ring-offset-[#0d182e]"
+                class="rp-btn-primary flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0d182e]"
             >
                 <i data-lucide="sparkles" class="h-4 w-4" aria-hidden="true"></i>
                 <span>Simpan Model Produk</span>
@@ -198,7 +198,7 @@
         <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-[11px] leading-relaxed text-slate-600 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-slate-400">
             <i data-lucide="lock" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-sky-400" aria-hidden="true"></i>
             <span>
-                Seluruh konversi tekstur 3D dan perhitungan skor kontras dijalankan 100% di memori browser Anda tanpa unggahan ke server eksternal.
+                Seluruh konversi tekstur 3D dan kustomisasi material dijalankan 100% di memori browser Anda tanpa unggahan ke server eksternal.
             </span>
         </div>
     </form>
