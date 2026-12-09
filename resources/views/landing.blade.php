@@ -22,7 +22,6 @@
                 <nav class="hidden items-center gap-6 text-xs font-semibold text-slate-600 md:flex dark:text-slate-300" aria-label="Navigasi beranda">
                     <a href="#manfaat" class="transition hover:text-[#0052FF] dark:hover:text-[#00C2FF]">Manfaat</a>
                     <a href="#cara-kerja" class="transition hover:text-[#0052FF] dark:hover:text-[#00C2FF]">Cara Kerja</a>
-                    <a href="#keamanan" class="transition hover:text-[#0052FF] dark:hover:text-[#00C2FF]">Keamanan Desain</a>
                 </nav>
 
                 <div class="flex shrink-0 items-center gap-2 sm:gap-2.5">
@@ -234,22 +233,16 @@
                 </div>
             </section>
 
-            {{-- Keamanan & Privasi --}}
-            <section id="keamanan" class="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+            {{-- Call to Action --}}
+            <section class="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
                 <div class="futuristic-card flex flex-col items-start justify-between gap-6 rounded-3xl border border-blue-200/80 p-6 sm:p-8 lg:flex-row lg:items-center dark:border-sky-500/25">
-                    <div class="flex items-start gap-4">
-                        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-[#0052FF] dark:bg-blue-950 dark:text-[#00C2FF]">
-                            <i data-lucide="shield-check" class="h-6 w-6" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-lg font-extrabold text-[#0B132B] sm:text-xl dark:text-white">
-                                Kerahasiaan Desain Produk Anda Terjaga 100%
-                            </h2>
-                            <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                                Seluruh proses perubahan gambar 2D menjadi kemasan 3D berjalan langsung di memori peramban (browser) perangkat Anda.
-                                File desain baru Anda tidak pernah dikirim atau disimpan di server luar, dan riwayat pengujian tersimpan lokal hanya di perangkat Anda.
-                            </p>
-                        </div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-[#0B132B] sm:text-xl dark:text-white">
+                            Siap Melihat Kemasan Produk Anda dalam Bentuk 3D?
+                        </h2>
+                        <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                            Coba langsung seluruh bentuk kemasan, ubah warna tiap bagian sesuai selera, dan unduh hasilnya secara gratis tanpa perlu login.
+                        </p>
                     </div>
 
                     <a

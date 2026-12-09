@@ -12,6 +12,7 @@ it('renders the RuangProduk landing page on the root route with clear explanatio
         ->assertSee(route('studio'))
         ->assertSee('Cara Menggunakan dalam 3 Langkah Mudah')
         ->assertSee('favicon.svg')
+        ->assertDontSee('Keamanan Desain')
         ->assertDontSee('Log in')
         ->assertDontSee('Register');
 });
