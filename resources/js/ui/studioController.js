@@ -1,11 +1,11 @@
 import {
     AlertCircle,
+    Archive,
     Box,
     CheckCircle2,
     Clock,
-    Eye,
+    CupSoda,
     EyeOff,
-    Flame,
     Image as ImageIcon,
     Lock,
     Maximize2,
@@ -19,6 +19,7 @@ import {
     ShoppingBag,
     SlidersHorizontal,
     Sparkles,
+    SprayCan,
     Store,
     Sun,
     Timer,
@@ -44,14 +45,17 @@ import {
     generatePresetTwo,
     getCompetitorShelfProducts,
 } from '../core/presetGenerator.js';
-import { analyzeDesignImage } from '../core/saliencyAnalyzer.js';
 import {
     MAX_PRODUCT_NAME_LENGTH,
     setSafeText,
     validateProductName,
 } from '../core/sanitizer.js';
 import { ThemeManager } from '../core/themeManager.js';
-import { extractEdgeAccentHex, normalizeHexColor } from '../three/packagingMeshes.js';
+import {
+    derivePartColorsFromHex,
+    extractEdgeAccentHex,
+    normalizeHexColor,
+} from '../three/packagingMeshes.js';
 import { PackagingStudioScene } from '../three/packagingScene.js';
 
 const LIGHTING_LABELS = {
@@ -68,23 +72,14 @@ const BACKGROUND_LABELS = {
     'boutique-warm': 'Podium Hangat',
 };
 
-function hexToRgbTuple(hex) {
-    const clean = normalizeHexColor(hex, '#2563eb').slice(1);
-    return [
-        parseInt(clean.slice(0, 2), 16),
-        parseInt(clean.slice(2, 4), 16),
-        parseInt(clean.slice(4, 6), 16),
-    ];
-}
-
 const LUCIDE_ICON_MAP = {
     AlertCircle,
+    Archive,
     Box,
     CheckCircle2,
     Clock,
-    Eye,
+    CupSoda,
     EyeOff,
-    Flame,
     Image: ImageIcon,
     Lock,
     Maximize2,
@@ -98,12 +93,22 @@ const LUCIDE_ICON_MAP = {
     ShoppingBag,
     SlidersHorizontal,
     Sparkles,
+    SprayCan,
     Store,
     Sun,
     Timer,
     Trash2,
     Upload,
 };
+
+function hexToRgbTuple(hex) {
+    const clean = normalizeHexColor(hex, '#2563eb').slice(1);
+    return [
+        parseInt(clean.slice(0, 2), 16),
+        parseInt(clean.slice(2, 4), 16),
+        parseInt(clean.slice(4, 6), 16),
+    ];
+}
 
 function readFileAsDataUrl(file) {
     return new Promise((resolve, reject) => {
@@ -177,9 +182,6 @@ export class RuangProdukStudio {
             selectedSourceMeta: document.getElementById('selected-source-meta'),
             fileUploadError: document.getElementById('file-upload-error'),
             fileUploadErrorText: document.getElementById('file-upload-error-text'),
-            baseColorAutoBtn: document.getElementById('base-color-auto-btn'),
-            baseColorPicker: document.getElementById('base-color-picker'),
-            baseColorHexLabel: document.getElementById('base-color-hex-label'),
             viewportStage: document.getElementById('viewport-stage'),
             viewportBgPill: document.getElementById('viewport-bg-pill'),
             threeViewport: document.getElementById('three-viewport'),
@@ -189,30 +191,21 @@ export class RuangProdukStudio {
             viewportStatusSubtitle: document.getElementById('viewport-status-subtitle'),
             viewportLightingPill: document.getElementById('viewport-lighting-pill'),
             toggleAutorotateBtn: document.getElementById('toggle-autorotate-btn'),
-            toggle3dHeatmapBtn: document.getElementById('toggle-3d-heatmap-btn'),
             resetCameraBtn: document.getElementById('reset-camera-btn'),
-            contrastScoreValue: document.getElementById('contrast-score-value'),
-            contrastTierBadge: document.getElementById('contrast-tier-badge'),
-            contrastSummaryText: document.getElementById('contrast-summary-text'),
-            metricDynamicRangeLabel: document.getElementById('metric-dynamic-range-label'),
-            metricDynamicRangeBar: document.getElementById('metric-dynamic-range-bar'),
-            metricTypographyLabel: document.getElementById('metric-typography-label'),
-            metricTypographyBar: document.getElementById('metric-typography-bar'),
-            metricFocalPopLabel: document.getElementById('metric-focal-pop-label'),
-            metricFocalPopBar: document.getElementById('metric-focal-pop-bar'),
-            heatmapToggleBtn: document.getElementById('heatmap-toggle-btn'),
-            heatmapToggleText: document.getElementById('heatmap-toggle-text'),
-            heatmapEmptyState: document.getElementById('heatmap-empty-state'),
-            heatmapBaseImg: document.getElementById('heatmap-base-img'),
-            heatmapOverlayImg: document.getElementById('heatmap-overlay-img'),
-            heatmapOpacitySlider: document.getElementById('heatmap-opacity-slider'),
-            heatmapOpacityValue: document.getElementById('heatmap-opacity-value'),
+            detailAutoColorsBtn: document.getElementById('detail-auto-colors-btn'),
+            partBodyColor: document.getElementById('part-body-color'),
+            partBodyColorHex: document.getElementById('part-body-color-hex'),
+            partTopColor: document.getElementById('part-top-color'),
+            partTopColorHex: document.getElementById('part-top-color-hex'),
+            partSideColor: document.getElementById('part-side-color'),
+            partSideColorHex: document.getElementById('part-side-color-hex'),
+            partBottomColor: document.getElementById('part-bottom-color'),
+            partBottomColorHex: document.getElementById('part-bottom-color-hex'),
             competitorShelfGrid: document.getElementById('competitor-shelf-grid'),
             shelfBlurToggle: document.getElementById('shelf-blur-toggle'),
             shelfBlurLabel: document.getElementById('shelf-blur-label'),
             shelfPulseBtn: document.getElementById('shelf-pulse-btn'),
             shelfPulseLabel: document.getElementById('shelf-pulse-label'),
-            shelfStatusNote: document.getElementById('shelf-status-note'),
             shelfStandoutBadge: document.getElementById('shelf-standout-badge'),
             historyCountBadge: document.getElementById('history-count-badge'),
             historyEmptyState: document.getElementById('history-empty-state'),
@@ -227,11 +220,9 @@ export class RuangProdukStudio {
             pendingFileError: null,
             pendingFileValidation: Promise.resolve(),
             lastRendered: null,
-            heatmapVisible: true,
-            heatmapOpacity: 0.65,
-            showHeatmapOn3D: false,
             baseColorMode: 'auto',
-            baseColor: null,
+            partColors: derivePartColorsFromHex('#2563eb'),
+            finish: 'satin',
             backgroundTemplate: 'product',
             shelfBlurActive: false,
             shelfPulseTimerId: null,
@@ -274,6 +265,7 @@ export class RuangProdukStudio {
 
         this.competitors = getCompetitorShelfProducts();
         this.bindEvents();
+        this.syncCustomizationUi();
         this.applyViewportBackground();
         this.renderShelf(null);
         this.renderHistoryList(loadHistory());
@@ -281,31 +273,25 @@ export class RuangProdukStudio {
     }
 
     bindEvents() {
-        // Product name counter & error reset
         this.els.productNameInput?.addEventListener('input', () => {
             this.updateProductNameCounter();
-            const raw = this.els.productNameInput.value;
-            if (raw.trim().length > 0) {
+            if (this.els.productNameInput.value.trim().length > 0) {
                 this.hideProductNameError();
             }
         });
 
-        // Shape radio updates active rendered model immediately if already rendered
         document.querySelectorAll('input[name="packaging_shape"]').forEach((radio) => {
             radio.addEventListener('change', () => {
                 if (this.state.lastRendered) {
-                    const nextShape = this.getSelectedShape();
-                    this.state.lastRendered.shape = nextShape;
+                    this.state.lastRendered.shape = this.getSelectedShape();
                     this.applyRenderedVisuals(this.state.lastRendered);
                 }
             });
         });
 
-        // Preset demo buttons
         this.els.preset1Btn?.addEventListener('click', () => this.selectPreset('preset-1'));
         this.els.preset2Btn?.addEventListener('click', () => this.selectPreset('preset-2'));
 
-        // File upload input & drag-and-drop
         this.els.fileInput?.addEventListener('change', (event) => {
             const file = event.target.files?.[0];
             if (file) {
@@ -331,13 +317,11 @@ export class RuangProdukStudio {
             }
         });
 
-        // Form submit ("Render 3D & Analisis Visual")
         this.els.form?.addEventListener('submit', (event) => {
             event.preventDefault();
             this.handleRenderSubmit();
         });
 
-        // 3D viewport controls
         document.querySelectorAll('.lighting-mode-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const mode = btn.dataset.lightingMode;
@@ -362,6 +346,16 @@ export class RuangProdukStudio {
             });
         });
 
+        document.querySelectorAll('.bg-template-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tpl = btn.dataset.bgTemplate;
+                if (tpl && BACKGROUND_LABELS[tpl]) {
+                    this.state.backgroundTemplate = tpl;
+                    this.applyViewportBackground();
+                }
+            });
+        });
+
         this.els.toggleAutorotateBtn?.addEventListener('click', () => {
             const next = !(this.scene?.autoRotate ?? true);
             this.scene?.setAutoRotate(next);
@@ -372,42 +366,71 @@ export class RuangProdukStudio {
             this.els.toggleAutorotateBtn.classList.toggle('text-blue-700', !next);
         });
 
-        this.els.toggle3dHeatmapBtn?.addEventListener('click', () => {
-            if (!this.state.lastRendered) {
-                return;
-            }
-            this.state.showHeatmapOn3D = !this.state.showHeatmapOn3D;
-            this.els.toggle3dHeatmapBtn.setAttribute('aria-pressed', String(this.state.showHeatmapOn3D));
-            this.els.toggle3dHeatmapBtn.classList.toggle('border-amber-400', this.state.showHeatmapOn3D);
-            this.els.toggle3dHeatmapBtn.classList.toggle('bg-amber-50', this.state.showHeatmapOn3D);
-            this.els.toggle3dHeatmapBtn.classList.toggle('dark:bg-amber-950/60', this.state.showHeatmapOn3D);
-            this.scene?.updateHeatmapProjection({
-                showHeatmapOn3D: this.state.showHeatmapOn3D,
-                heatmapOpacity: this.state.heatmapOpacity,
-            });
-        });
-
         this.els.resetCameraBtn?.addEventListener('click', () => {
             this.scene?.resetCamera();
         });
 
-        // 2D Heatmap controls
-        this.els.heatmapToggleBtn?.addEventListener('click', () => {
-            this.state.heatmapVisible = !this.state.heatmapVisible;
-            this.syncHeatmapOverlayStyle();
+        // Detailed product part coloring & finish controls
+        this.els.detailAutoColorsBtn?.addEventListener('click', () => {
+            this.setPartColorsAuto();
         });
 
-        this.els.heatmapOpacitySlider?.addEventListener('input', (event) => {
-            const pct = Number(event.target.value);
-            this.state.heatmapOpacity = Math.min(1, Math.max(0, pct / 100));
-            setSafeText(this.els.heatmapOpacityValue, `${Math.round(pct)}%`);
-            this.syncHeatmapOverlayStyle();
-            if (this.state.showHeatmapOn3D && this.state.lastRendered) {
-                this.scene?.updateHeatmapProjection({
-                    showHeatmapOn3D: true,
-                    heatmapOpacity: this.state.heatmapOpacity,
+        const partBindings = [
+            { el: this.els.partBodyColor, key: 'bodyColor' },
+            { el: this.els.partTopColor, key: 'topColor' },
+            { el: this.els.partSideColor, key: 'sideColor' },
+            { el: this.els.partBottomColor, key: 'bottomColor' },
+        ];
+        for (const { el, key } of partBindings) {
+            el?.addEventListener('input', (event) => {
+                this.state.baseColorMode = 'custom';
+                this.state.partColors = {
+                    ...this.state.partColors,
+                    [key]: normalizeHexColor(event.target.value),
+                };
+                this.syncCustomizationUi();
+                this.scene?.setMaterialConfig({
+                    partColors: this.state.partColors,
+                    finish: this.state.finish,
                 });
-            }
+                this.applyViewportBackground();
+            });
+        }
+
+        document.querySelectorAll('.detail-theme-preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                this.state.baseColorMode = 'custom';
+                this.state.partColors = {
+                    bodyColor: normalizeHexColor(btn.dataset.body),
+                    topColor: normalizeHexColor(btn.dataset.top),
+                    sideColor: normalizeHexColor(btn.dataset.side),
+                    bottomColor: normalizeHexColor(btn.dataset.bottom),
+                };
+                if (btn.dataset.finish) {
+                    this.state.finish = btn.dataset.finish;
+                }
+                this.syncCustomizationUi();
+                this.scene?.setMaterialConfig({
+                    partColors: this.state.partColors,
+                    finish: this.state.finish,
+                });
+                this.applyViewportBackground();
+            });
+        });
+
+        document.querySelectorAll('.material-finish-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const finish = btn.dataset.materialFinish;
+                if (!finish) {
+                    return;
+                }
+                this.state.finish = finish;
+                this.syncCustomizationUi();
+                this.scene?.setMaterialConfig({
+                    partColors: this.state.partColors,
+                    finish: this.state.finish,
+                });
+            });
         });
 
         // Shelf simulator blur & 3s glance test
@@ -420,37 +443,89 @@ export class RuangProdukStudio {
             this.startThreeSecondGlanceTest();
         });
 
-        // Reset Data Demo
         this.els.resetDemoBtn?.addEventListener('click', () => {
             this.handleResetDemoData();
         });
+    }
 
-        // Base color controls (Auto from image vs custom swatches/picker)
-        this.els.baseColorAutoBtn?.addEventListener('click', () => {
-            this.setBaseColorAuto();
+    setPartColorsAuto() {
+        this.state.baseColorMode = 'auto';
+        const activeCanvas =
+            this.state.activeSource?.canvas || this.state.lastRendered?.sourceCanvas || null;
+        const baseHex = activeCanvas ? extractEdgeAccentHex(activeCanvas) : '#2563eb';
+        this.state.partColors = derivePartColorsFromHex(baseHex);
+        this.syncCustomizationUi();
+        this.scene?.setMaterialConfig({
+            partColors: this.state.partColors,
+            finish: this.state.finish,
         });
+        this.applyViewportBackground();
+    }
 
-        document.querySelectorAll('.base-color-swatch').forEach((swatch) => {
-            swatch.addEventListener('click', () => {
-                const hex = swatch.dataset.baseColor;
-                if (hex) {
-                    this.setBaseColorCustom(hex);
-                }
-            });
+    syncPartColorsFromSourceCanvas(canvas) {
+        if (this.state.baseColorMode !== 'auto' || !canvas) {
+            return;
+        }
+        const baseHex = extractEdgeAccentHex(canvas);
+        this.state.partColors = derivePartColorsFromHex(baseHex);
+        this.syncCustomizationUi();
+        this.scene?.setMaterialConfig({
+            partColors: this.state.partColors,
+            finish: this.state.finish,
         });
+        this.applyViewportBackground();
+    }
 
-        this.els.baseColorPicker?.addEventListener('input', (event) => {
-            this.setBaseColorCustom(event.target.value);
-        });
+    syncCustomizationUi() {
+        const isAuto = this.state.baseColorMode === 'auto';
+        const parts = this.state.partColors;
 
-        document.querySelectorAll('.bg-template-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const tpl = btn.dataset.bgTemplate;
-                if (tpl && BACKGROUND_LABELS[tpl]) {
-                    this.state.backgroundTemplate = tpl;
-                    this.applyViewportBackground();
-                }
-            });
+        const map = [
+            [this.els.partBodyColor, this.els.partBodyColorHex, parts.bodyColor],
+            [this.els.partTopColor, this.els.partTopColorHex, parts.topColor],
+            [this.els.partSideColor, this.els.partSideColorHex, parts.sideColor],
+            [this.els.partBottomColor, this.els.partBottomColorHex, parts.bottomColor],
+        ];
+        for (const [inputEl, hexEl, value] of map) {
+            if (inputEl) {
+                inputEl.value = value;
+            }
+            if (hexEl) {
+                setSafeText(hexEl, value.toUpperCase());
+            }
+        }
+
+        if (this.els.detailAutoColorsBtn) {
+            this.els.detailAutoColorsBtn.setAttribute('aria-pressed', String(isAuto));
+            this.els.detailAutoColorsBtn.classList.toggle('bg-blue-600', isAuto);
+            this.els.detailAutoColorsBtn.classList.toggle('text-white', isAuto);
+            this.els.detailAutoColorsBtn.classList.toggle('border-blue-600', isAuto);
+            this.els.detailAutoColorsBtn.classList.toggle('dark:bg-sky-500', isAuto);
+            this.els.detailAutoColorsBtn.classList.toggle('dark:text-slate-950', isAuto);
+            this.els.detailAutoColorsBtn.classList.toggle('bg-white', !isAuto);
+            this.els.detailAutoColorsBtn.classList.toggle('text-slate-700', !isAuto);
+            this.els.detailAutoColorsBtn.classList.toggle('border-blue-200', !isAuto);
+            this.els.detailAutoColorsBtn.classList.toggle('dark:bg-[#0d182e]', !isAuto);
+            this.els.detailAutoColorsBtn.classList.toggle('dark:text-slate-200', !isAuto);
+        }
+
+        document.querySelectorAll('.material-finish-btn').forEach((btn) => {
+            const active = btn.dataset.materialFinish === this.state.finish;
+            btn.setAttribute('aria-pressed', String(active));
+            btn.classList.toggle('border-blue-600', active);
+            btn.classList.toggle('bg-blue-600', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('shadow-2xs', active);
+            btn.classList.toggle('dark:border-sky-400', active);
+            btn.classList.toggle('dark:bg-sky-500', active);
+            btn.classList.toggle('dark:text-slate-950', active);
+
+            btn.classList.toggle('border-blue-200', !active);
+            btn.classList.toggle('bg-white', !active);
+            btn.classList.toggle('text-slate-700', !active);
+            btn.classList.toggle('dark:border-blue-900', !active);
+            btn.classList.toggle('dark:bg-[#0d182e]', !active);
+            btn.classList.toggle('dark:text-slate-200', !active);
         });
     }
 
@@ -477,7 +552,7 @@ export class RuangProdukStudio {
             } else if (tpl === 'boutique-warm') {
                 stage.classList.add('viewport-bg-boutique-warm');
             } else {
-                const [r, g, b] = hexToRgbTuple(this.state.baseColor || '#2563eb');
+                const [r, g, b] = hexToRgbTuple(this.state.partColors?.bodyColor || '#2563eb');
                 stage.style.background = isDark
                     ? `radial-gradient(circle at 50% 38%, rgba(${r}, ${g}, ${b}, 0.38) 0%, rgba(${r}, ${g}, ${b}, 0.14) 52%, rgba(6, 13, 26, 0.96) 100%)`
                     : `radial-gradient(circle at 50% 38%, rgba(${r}, ${g}, ${b}, 0.24) 0%, rgba(${r}, ${g}, ${b}, 0.08) 52%, rgba(248, 250, 252, 0.96) 100%)`;
@@ -510,78 +585,6 @@ export class RuangProdukStudio {
         });
     }
 
-    setBaseColorAuto() {
-        this.state.baseColorMode = 'auto';
-        const activeCanvas =
-            this.state.activeSource?.canvas || this.state.lastRendered?.sourceCanvas || null;
-        this.state.baseColor = activeCanvas ? extractEdgeAccentHex(activeCanvas) : null;
-        this.syncBaseColorUi();
-        this.scene?.setBaseColor(null);
-        this.applyViewportBackground();
-    }
-
-    setBaseColorCustom(rawHex) {
-        const hex = normalizeHexColor(rawHex);
-        this.state.baseColorMode = 'custom';
-        this.state.baseColor = hex;
-        this.syncBaseColorUi();
-        this.scene?.setBaseColor(hex);
-        this.applyViewportBackground();
-    }
-
-    syncBaseColorFromSourceCanvas(canvas) {
-        if (this.state.baseColorMode !== 'auto' || !canvas) {
-            return;
-        }
-        this.state.baseColor = extractEdgeAccentHex(canvas);
-        this.syncBaseColorUi();
-        this.applyViewportBackground();
-    }
-
-    syncBaseColorUi() {
-        const isAuto = this.state.baseColorMode === 'auto';
-        const displayHex = this.state.baseColor || '#2563eb';
-
-        if (this.els.baseColorPicker) {
-            this.els.baseColorPicker.value = displayHex;
-        }
-
-        if (this.els.baseColorHexLabel) {
-            setSafeText(
-                this.els.baseColorHexLabel,
-                isAuto
-                    ? this.state.baseColor
-                        ? `Auto (${displayHex.toUpperCase()})`
-                        : 'Auto'
-                    : displayHex.toUpperCase(),
-            );
-        }
-
-        if (this.els.baseColorAutoBtn) {
-            this.els.baseColorAutoBtn.setAttribute('aria-pressed', String(isAuto));
-            this.els.baseColorAutoBtn.classList.toggle('bg-blue-600', isAuto);
-            this.els.baseColorAutoBtn.classList.toggle('text-white', isAuto);
-            this.els.baseColorAutoBtn.classList.toggle('border-blue-600', isAuto);
-            this.els.baseColorAutoBtn.classList.toggle('dark:bg-sky-500', isAuto);
-            this.els.baseColorAutoBtn.classList.toggle('dark:text-slate-950', isAuto);
-            this.els.baseColorAutoBtn.classList.toggle('bg-white', !isAuto);
-            this.els.baseColorAutoBtn.classList.toggle('text-slate-700', !isAuto);
-            this.els.baseColorAutoBtn.classList.toggle('border-blue-200', !isAuto);
-            this.els.baseColorAutoBtn.classList.toggle('dark:bg-[#0d182e]', !isAuto);
-            this.els.baseColorAutoBtn.classList.toggle('dark:text-slate-200', !isAuto);
-        }
-
-        document.querySelectorAll('.base-color-swatch').forEach((swatch) => {
-            const matches =
-                !isAuto &&
-                swatch.dataset.baseColor?.toLowerCase() === this.state.baseColor?.toLowerCase();
-            swatch.classList.toggle('ring-2', matches);
-            swatch.classList.toggle('ring-blue-600', matches);
-            swatch.classList.toggle('ring-offset-2', matches);
-            swatch.classList.toggle('dark:ring-sky-400', matches);
-        });
-    }
-
     getSelectedShape() {
         const checked = document.querySelector('input[name="packaging_shape"]:checked');
         const value = checked?.value;
@@ -599,8 +602,10 @@ export class RuangProdukStudio {
         if (!this.els.productNameInput || !this.els.productNameCounter) {
             return;
         }
-        const len = this.els.productNameInput.value.length;
-        setSafeText(this.els.productNameCounter, `${len}/${MAX_PRODUCT_NAME_LENGTH}`);
+        setSafeText(
+            this.els.productNameCounter,
+            `${this.els.productNameInput.value.length}/${MAX_PRODUCT_NAME_LENGTH}`,
+        );
     }
 
     showProductNameError(message) {
@@ -658,11 +663,10 @@ export class RuangProdukStudio {
     }
 
     highlightPresetButton(presetId) {
-        const buttons = [
+        for (const item of [
             { id: 'preset-1', el: this.els.preset1Btn },
             { id: 'preset-2', el: this.els.preset2Btn },
-        ];
-        for (const item of buttons) {
+        ]) {
             if (!item.el) {
                 continue;
             }
@@ -697,7 +701,7 @@ export class RuangProdukStudio {
 
         this.hideFileUploadError();
         this.highlightPresetButton(presetId);
-        this.syncBaseColorFromSourceCanvas(preset.canvas);
+        this.syncPartColorsFromSourceCanvas(preset.canvas);
         this.showSelectedSourceCard({
             name: `${preset.label} (${preset.suggestedName})`,
             meta: this.state.activeSource.metaText,
@@ -732,7 +736,7 @@ export class RuangProdukStudio {
                     metaText: `${check.detectedMime.replace('image/', '').toUpperCase()} • ${formatFileSize(file.size)} • ${img.naturalWidth}x${img.naturalHeight}px`,
                 };
                 this.hideFileUploadError();
-                this.syncBaseColorFromSourceCanvas(canvas);
+                this.syncPartColorsFromSourceCanvas(canvas);
                 this.showSelectedSourceCard({
                     name: file.name,
                     meta: this.state.activeSource.metaText,
@@ -772,28 +776,27 @@ export class RuangProdukStudio {
         this.hideFileUploadError();
 
         const shape = this.getSelectedShape();
-        const analysis = analyzeDesignImage(this.state.activeSource.canvas);
-
         const renderedPayload = {
             productName: nameValidation.sanitized,
             shape,
             sourceType: this.state.activeSource.type,
             sourceDataUrl: this.state.activeSource.dataUrl,
-            sourceCanvas: analysis.sourceCanvas,
-            analysis,
+            sourceCanvas: this.state.activeSource.canvas,
         };
 
         this.state.lastRendered = renderedPayload;
         this.applyRenderedVisuals(renderedPayload);
 
-        const thumbnailDataUrl = createThumbnailDataUrl(analysis.sourceCanvas);
+        const thumbnailDataUrl = createThumbnailDataUrl(renderedPayload.sourceCanvas);
         const updatedHistory = saveHistoryEntry({
             productName: renderedPayload.productName,
             shape: renderedPayload.shape,
-            contrastScore: analysis.contrastScore,
+            contrastScore: 100,
             sourceType: renderedPayload.sourceType,
             baseColorMode: this.state.baseColorMode,
-            baseColor: this.state.baseColor,
+            baseColor: this.state.partColors.bodyColor,
+            partColors: this.state.partColors,
+            finish: this.state.finish,
             thumbnailDataUrl,
             timestamp: new Date().toISOString(),
         });
@@ -802,103 +805,27 @@ export class RuangProdukStudio {
     }
 
     applyRenderedVisuals(rendered) {
-        const { productName, shape, sourceDataUrl, sourceCanvas, analysis } = rendered;
+        const { productName, shape, sourceDataUrl, sourceCanvas } = rendered;
 
-        // 1. Update 3D Scene
         this.scene?.renderPackaging({
             shape,
             sourceCanvas,
-            heatmapCanvas: analysis.heatmapCanvas,
-            showHeatmapOn3D: this.state.showHeatmapOn3D,
-            heatmapOpacity: this.state.heatmapOpacity,
-            baseColor: this.state.baseColorMode === 'custom' ? this.state.baseColor : null,
+            partColors: this.state.partColors,
+            finish: this.state.finish,
         });
 
         setSafeText(this.els.viewportProductTitle, productName);
         setSafeText(this.els.viewportShapeBadge, PACKAGING_SHAPE_LABELS[shape] || 'Kotak Kemasan');
         setSafeText(
             this.els.viewportStatusSubtitle,
-            'Model 3D aktif — seret untuk rotasi 360 derajat atau gulir untuk zoom',
+            'Model 3D aktif — seret untuk rotasi 360 derajat atau ubah warna per bagian di bawah',
         );
 
-        if (this.els.toggle3dHeatmapBtn) {
-            this.els.toggle3dHeatmapBtn.disabled = false;
-        }
-
-        // 2. Update Contrast Score & Sub-metrics
-        setSafeText(this.els.contrastScoreValue, String(analysis.contrastScore));
-        setSafeText(this.els.contrastTierBadge, analysis.tierLabel);
-        setSafeText(this.els.contrastSummaryText, analysis.summary);
-
-        if (this.els.contrastTierBadge) {
-            this.els.contrastTierBadge.className =
-                analysis.contrastScore >= 75
-                    ? 'rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                    : analysis.contrastScore >= 50
-                      ? 'rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-bold text-blue-800 dark:bg-blue-950 dark:text-sky-300'
-                      : 'rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300';
-        }
-
-        this.updateMetricBar(
-            this.els.metricDynamicRangeLabel,
-            this.els.metricDynamicRangeBar,
-            analysis.dynamicRangeScore,
-        );
-        this.updateMetricBar(
-            this.els.metricTypographyLabel,
-            this.els.metricTypographyBar,
-            analysis.typographyClarityScore,
-        );
-        this.updateMetricBar(
-            this.els.metricFocalPopLabel,
-            this.els.metricFocalPopBar,
-            analysis.focalPopScore,
-        );
-
-        // 3. Update 2D + Heatmap Overlay Stage
-        if (this.els.heatmapEmptyState) {
-            this.els.heatmapEmptyState.classList.add('hidden');
-        }
-        if (this.els.heatmapBaseImg) {
-            this.els.heatmapBaseImg.src = sourceDataUrl;
-            this.els.heatmapBaseImg.classList.remove('hidden');
-        }
-        if (this.els.heatmapOverlayImg) {
-            this.els.heatmapOverlayImg.src = analysis.heatmapDataUrl;
-            this.els.heatmapOverlayImg.classList.remove('hidden');
-        }
-        this.syncHeatmapOverlayStyle();
-
-        // 4. Update Shelf Simulator with User Product in Center Spotlight
         this.renderShelf({
             productName,
             shape,
             dataUrl: sourceDataUrl,
-            contrastScore: analysis.contrastScore,
         });
-    }
-
-    updateMetricBar(labelEl, barEl, value) {
-        const clamped = Math.min(100, Math.max(0, Math.round(value)));
-        setSafeText(labelEl, `${clamped}%`);
-        if (barEl) {
-            barEl.style.width = `${clamped}%`;
-        }
-    }
-
-    syncHeatmapOverlayStyle() {
-        const visible = this.state.heatmapVisible;
-        if (this.els.heatmapOverlayImg && this.state.lastRendered) {
-            this.els.heatmapOverlayImg.classList.toggle('hidden', !visible);
-            this.els.heatmapOverlayImg.style.opacity = String(this.state.heatmapOpacity);
-        }
-        if (this.els.heatmapToggleBtn) {
-            this.els.heatmapToggleBtn.setAttribute('aria-pressed', String(visible));
-        }
-        setSafeText(
-            this.els.heatmapToggleText,
-            visible ? 'Overlay Heatmap Aktif' : 'Overlay Heatmap Nonaktif',
-        );
     }
 
     setShelfBlur(active) {
@@ -936,11 +863,6 @@ export class RuangProdukStudio {
         }, 1000);
     }
 
-    /**
-     * Render 5 dummy competitors + center user spotlight slot using safe DOM APIs (no innerHTML).
-     *
-     * @param {{ productName: string, shape: string, dataUrl: string, contrastScore: number } | null} userProduct
-     */
     renderShelf(userProduct) {
         const grid = this.els.competitorShelfGrid;
         if (!grid) {
@@ -988,11 +910,13 @@ export class RuangProdukStudio {
             if (userProduct) {
                 const frame = document.createElement('div');
                 const shapeClass =
-                    userProduct.shape === 'bottle'
+                    userProduct.shape === 'bottle' || userProduct.shape === 'pump'
                         ? 'rounded-t-2xl rounded-b-lg w-20 sm:w-22'
-                        : userProduct.shape === 'pouch'
-                          ? 'rounded-t-md rounded-b-xl w-22 sm:w-24'
-                          : 'rounded-md w-22 sm:w-24';
+                        : userProduct.shape === 'jar' || userProduct.shape === 'can'
+                          ? 'rounded-xl w-21 sm:w-23'
+                          : userProduct.shape === 'pouch'
+                            ? 'rounded-t-md rounded-b-xl w-22 sm:w-24'
+                            : 'rounded-md w-22 sm:w-24';
                 frame.className = `overflow-hidden border border-blue-300 shadow-md dark:border-sky-500 ${shapeClass}`;
 
                 const img = document.createElement('img');
@@ -1008,7 +932,7 @@ export class RuangProdukStudio {
                 const meta = document.createElement('span');
                 meta.className =
                     'mt-1 inline-block rounded-md bg-blue-600/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-sky-400/15 dark:text-sky-300';
-                meta.textContent = `${PACKAGING_SHAPE_LABELS[userProduct.shape]} • ${userProduct.contrastScore}/100`;
+                meta.textContent = PACKAGING_SHAPE_LABELS[userProduct.shape] || 'Kemasan 3D';
 
                 card.append(badge, frame, title, meta);
             } else {
@@ -1041,24 +965,14 @@ export class RuangProdukStudio {
 
         grid.replaceChildren(fragment);
 
-        if (userProduct) {
-            const standoutText =
-                userProduct.contrastScore >= 75
-                    ? 'Menonjol di Rak'
-                    : userProduct.contrastScore >= 50
-                      ? 'Kompetitif di Rak'
-                      : 'Perlu Penguatan Kontras';
-            setSafeText(this.els.shelfStandoutBadge, `Status Rak: ${standoutText}`);
-        } else {
-            setSafeText(this.els.shelfStandoutBadge, 'Status Rak: Placeholder');
-        }
+        setSafeText(
+            this.els.shelfStandoutBadge,
+            userProduct
+                ? `Status Rak: ${PACKAGING_SHAPE_LABELS[userProduct.shape] || 'Aktif'}`
+                : 'Status Rak: Placeholder',
+        );
     }
 
-    /**
-     * Render saved local history list safely using DOM node creation + textContent.
-     *
-     * @param {Array} entries
-     */
     renderHistoryList(entries) {
         setSafeText(this.els.historyCountBadge, String(entries.length));
 
@@ -1114,16 +1028,16 @@ export class RuangProdukStudio {
                 'rounded-md bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800 dark:bg-blue-950 dark:text-sky-300';
             shapeBadge.textContent = item.shapeLabel;
 
-            const scoreBadge = document.createElement('span');
-            scoreBadge.className =
-                'rounded-md bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200';
-            scoreBadge.textContent = `Skor ${item.contrastScore}`;
+            const finishBadge = document.createElement('span');
+            finishBadge.className =
+                'rounded-md bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold capitalize text-slate-800 dark:bg-slate-800 dark:text-slate-200';
+            finishBadge.textContent = item.finish || 'satin';
 
             const timeEl = document.createElement('span');
             timeEl.className = 'text-[10px] text-slate-500 dark:text-slate-400';
             timeEl.textContent = formatHistoryTimestamp(item.timestamp);
 
-            metaRow.append(shapeBadge, scoreBadge, timeEl);
+            metaRow.append(shapeBadge, finishBadge, timeEl);
             body.append(nameEl, metaRow);
             button.appendChild(body);
 
@@ -1181,23 +1095,22 @@ export class RuangProdukStudio {
             dataUrl,
         });
 
-        if (entry.baseColorMode === 'custom' && entry.baseColor) {
+        this.state.finish = entry.finish || 'satin';
+        if (entry.baseColorMode === 'custom' && entry.partColors) {
             this.state.baseColorMode = 'custom';
-            this.state.baseColor = entry.baseColor;
-            this.syncBaseColorUi();
+            this.state.partColors = entry.partColors;
+            this.syncCustomizationUi();
         } else {
             this.state.baseColorMode = 'auto';
-            this.syncBaseColorFromSourceCanvas(sourceCanvas);
+            this.syncPartColorsFromSourceCanvas(sourceCanvas);
         }
 
-        const analysis = analyzeDesignImage(sourceCanvas);
         const restored = {
             productName: entry.productName,
             shape: entry.shape,
             sourceType: entry.sourceType,
             sourceDataUrl: dataUrl,
-            sourceCanvas: analysis.sourceCanvas,
-            analysis,
+            sourceCanvas,
         };
         this.state.lastRendered = restored;
         this.applyRenderedVisuals(restored);
@@ -1228,11 +1141,15 @@ export class RuangProdukStudio {
         this.state.activeSource = null;
         this.state.pendingFileError = null;
         this.state.lastRendered = null;
-        this.state.showHeatmapOn3D = false;
         this.state.baseColorMode = 'auto';
-        this.state.baseColor = null;
-        this.syncBaseColorUi();
-        this.scene?.setBaseColor(null);
+        this.state.partColors = derivePartColorsFromHex('#2563eb');
+        this.state.finish = 'satin';
+        this.syncCustomizationUi();
+        this.scene?.setMaterialConfig({
+            partColors: null,
+            finish: 'satin',
+        });
+        this.applyViewportBackground();
 
         if (this.els.productNameInput) {
             this.els.productNameInput.value = '';
@@ -1255,33 +1172,6 @@ export class RuangProdukStudio {
             this.els.viewportStatusSubtitle,
             'Seret model 3D untuk memutar 360 derajat atau gulir untuk memperbesar',
         );
-
-        if (this.els.toggle3dHeatmapBtn) {
-            this.els.toggle3dHeatmapBtn.disabled = true;
-            this.els.toggle3dHeatmapBtn.setAttribute('aria-pressed', 'false');
-        }
-
-        setSafeText(this.els.contrastScoreValue, '--');
-        setSafeText(this.els.contrastTierBadge, 'Menunggu Render');
-        setSafeText(
-            this.els.contrastSummaryText,
-            'Jalankan "Render 3D & Analisis Visual" untuk menghitung skor kontras desain Anda.',
-        );
-        this.updateMetricBar(this.els.metricDynamicRangeLabel, this.els.metricDynamicRangeBar, 0);
-        this.updateMetricBar(this.els.metricTypographyLabel, this.els.metricTypographyBar, 0);
-        this.updateMetricBar(this.els.metricFocalPopLabel, this.els.metricFocalPopBar, 0);
-
-        if (this.els.heatmapEmptyState) {
-            this.els.heatmapEmptyState.classList.remove('hidden');
-        }
-        if (this.els.heatmapBaseImg) {
-            this.els.heatmapBaseImg.classList.add('hidden');
-            this.els.heatmapBaseImg.removeAttribute('src');
-        }
-        if (this.els.heatmapOverlayImg) {
-            this.els.heatmapOverlayImg.classList.add('hidden');
-            this.els.heatmapOverlayImg.removeAttribute('src');
-        }
 
         this.renderShelf(null);
         this.showHistoryFeedback('Data demo dan riwayat lokal berhasil dibersihkan.');

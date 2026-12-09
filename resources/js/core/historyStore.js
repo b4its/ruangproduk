@@ -7,6 +7,9 @@ export const PACKAGING_SHAPE_LABELS = {
     box: 'Kotak Kemasan',
     bottle: 'Botol',
     pouch: 'Standing Pouch',
+    can: 'Kaleng Minuman',
+    jar: 'Toples / Jar',
+    pump: 'Botol Pump',
 };
 
 const VALID_SHAPES = new Set(Object.keys(PACKAGING_SHAPE_LABELS));
@@ -69,6 +72,26 @@ export function normalizeHistoryEntry(raw) {
         typeof raw.baseColor === 'string' && SAFE_HEX_COLOR_PATTERN.test(raw.baseColor.trim())
             ? raw.baseColor.trim().toLowerCase()
             : null;
+    const validFinish = ['matte', 'satin', 'glossy', 'metallic'].includes(raw.finish)
+        ? raw.finish
+        : 'satin';
+    const partColors =
+        raw.partColors && typeof raw.partColors === 'object'
+            ? {
+                  bodyColor: SAFE_HEX_COLOR_PATTERN.test(String(raw.partColors.bodyColor ?? ''))
+                      ? String(raw.partColors.bodyColor).toLowerCase()
+                      : '#2563eb',
+                  topColor: SAFE_HEX_COLOR_PATTERN.test(String(raw.partColors.topColor ?? ''))
+                      ? String(raw.partColors.topColor).toLowerCase()
+                      : '#0f172a',
+                  sideColor: SAFE_HEX_COLOR_PATTERN.test(String(raw.partColors.sideColor ?? ''))
+                      ? String(raw.partColors.sideColor).toLowerCase()
+                      : '#60a5fa',
+                  bottomColor: SAFE_HEX_COLOR_PATTERN.test(String(raw.partColors.bottomColor ?? ''))
+                      ? String(raw.partColors.bottomColor).toLowerCase()
+                      : '#1e3a8a',
+              }
+            : null;
 
     return {
         id:
@@ -82,6 +105,8 @@ export function normalizeHistoryEntry(raw) {
         sourceType: typeof raw.sourceType === 'string' ? raw.sourceType.slice(0, 32) : 'upload',
         baseColorMode: baseColorMode === 'custom' && baseColor ? 'custom' : 'auto',
         baseColor,
+        partColors,
+        finish: validFinish,
         thumbnailDataUrl,
         timestamp,
     };
