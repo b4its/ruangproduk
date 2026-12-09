@@ -19,6 +19,14 @@
         </div>
 
         <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+            <a
+                href="{{ route('home') }}"
+                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-blue-400 hover:bg-blue-50/80 sm:px-3 sm:py-2 dark:border-blue-800/80 dark:bg-[#0e1b35] dark:text-slate-200 dark:hover:border-sky-500 dark:hover:bg-blue-950/70"
+            >
+                <i data-lucide="home" class="h-3.5 w-3.5 text-[#0052FF] dark:text-[#00C2FF]" aria-hidden="true"></i>
+                <span class="hidden sm:inline">Beranda</span>
+            </a>
+
             <button
                 id="theme-toggle-btn"
                 type="button"
