@@ -1260,6 +1260,8 @@ export class RuangProdukStudio {
             return;
         }
 
+        const sequenceId = ++this.state.uploadSequenceId;
+
         if (this.els.productNameInput) {
             this.els.productNameInput.value = entry.productName;
             this.updateProductNameCounter();
@@ -1274,8 +1276,14 @@ export class RuangProdukStudio {
         if (dataUrl) {
             try {
                 const img = await loadImageElement(dataUrl);
+                if (sequenceId !== this.state.uploadSequenceId) {
+                    return;
+                }
                 sourceCanvas = imageToCanvas(img);
             } catch {
+                if (sequenceId !== this.state.uploadSequenceId) {
+                    return;
+                }
                 dataUrl = null;
             }
         }
@@ -1287,7 +1295,6 @@ export class RuangProdukStudio {
             dataUrl = fallbackPreset.dataUrl;
         }
 
-        this.state.uploadSequenceId += 1;
         this.state.pendingFileError = null;
         this.state.activeSource = {
             type: entry.sourceType || 'history',
